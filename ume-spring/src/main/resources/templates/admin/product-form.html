@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title th:text="${product.id != null} ? 'Sửa sản phẩm' : 'Thêm sản phẩm'">Sản phẩm</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <p style="color: #9ca3af; font-size: 0.8rem; margin: 0 0 2px;"><a th:href="@{/admin/products}" style="color: #7c3aed; text-decoration: none;">Sản phẩm</a> / <span th:text="${product.id != null} ? 'Sửa sản phẩm' : 'Thêm mới'">Form</span></p>
+                    <h1 style="margin: 0;" th:text="${product.id != null} ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới'">Sản phẩm</h1>
+                </div>
+                <a th:href="@{/admin/products}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <div class="admin-card">
+                <form th:action="${product.id != null} ? @{/admin/products/edit/{id}(id=${product.id})} : @{/admin/products/add}"
+                      method="post" enctype="multipart/form-data">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Tên sản phẩm <span style="color: #dc2626;">*</span></label>
+                            <input type="text" name="name" class="form-control" th:value="${product.name}" required placeholder="Nhập tên sản phẩm...">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>SKU (Mã sản phẩm)</label>
+                            <input type="text" name="sku" class="form-control" th:value="${product.sku}" placeholder="SP-001">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Giá bán <span style="color: #dc2626;">*</span></label>
+                            <input type="number" name="price" class="form-control" th:value="${product.price}" required step="1000" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Giá gốc (để tính % giảm)</label>
+                            <input type="number" name="originalPrice" class="form-control" th:value="${product.originalPrice}" step="1000" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Số lượng trong kho</label>
+                            <input type="number" name="stockQuantity" class="form-control" th:value="${product.stockQuantity}" min="0" placeholder="0">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Danh mục</label>
+                            <select name="category.id" class="form-control">
+                                <option value="">-- Chọn danh mục --</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                        th:selected="${product.category != null and product.category.id == cat.id}">Category</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Thương hiệu</label>
+                            <select name="brand.id" class="form-control">
+                                <option value="">-- Chọn thương hiệu --</option>
+                                <option th:each="b : ${brands}" th:value="${b.id}" th:text="${b.name}"
+                                        th:selected="${product.brand != null and product.brand.id == b.id}">Brand</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Hình ảnh sản phẩm</label>
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <img th:if="${product.imageUrl != null}" th:src="${product.imageUrl}"
+                                 style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 2px solid #e9d5ff;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mô tả ngắn</label>
+                        <input type="text" name="shortDescription" class="form-control" th:value="${product.shortDescription}" placeholder="Mô tả tóm tắt sản phẩm...">
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả chi tiết</label>
+                        <textarea name="description" class="form-control" rows="5" th:text="${product.description}" placeholder="Mô tả đầy đủ về sản phẩm..."></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 24px; margin-bottom: 20px; padding: 16px; background: #faf8ff; border-radius: 8px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                            <input type="checkbox" name="featured" th:checked="${product.featured}">
+                            <i class="fas fa-star" style="color: #f59e0b;"></i> Sản phẩm nổi bật
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                            <input type="checkbox" name="active" th:checked="${product.id == null or product.active}">
+                            <i class="fas fa-eye" style="color: #7c3aed;"></i> Hiển thị sản phẩm
+                        </label>
+                    </div>
+
+                    <div style="display: flex; gap: 12px;">
+                        <button type="submit" class="btn btn-primary">
+                            <i th:classappend="${product.id != null} ? 'fa-save' : 'fa-plus'" class="fas"></i>
+                            <span th:text="${product.id != null} ? ' Cập nhật sản phẩm' : ' Thêm sản phẩm'">Lưu</span>
+                        </button>
+                        <a th:href="@{/admin/products}" class="btn btn-outline">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

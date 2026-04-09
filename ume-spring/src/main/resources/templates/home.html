@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Trang chủ</title></head>
+<body>
+<main layout:fragment="content">
+
+    <!-- ====== HERO: Split Layout ====== -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Yêu thương <span class="accent">boss</span> của bạn</h1>
+            <p>Dịch vụ chăm sóc thú cưng chuyên nghiệp với đội ngũ yêu động vật. Chúng tôi mang đến những trải nghiệm tốt nhất cho thú cưng của bạn.</p>
+            <div class="hero-btns">
+                <a th:href="@{/booking}" class="btn-hero-primary">
+                    <i class="fas fa-calendar-check"></i> Đặt lịch chăm sóc
+                </a>
+                <a th:href="@{/services}" class="btn-hero-outline">
+                    <i class="fas fa-concierge-bell"></i> Xem dịch vụ
+                </a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=900&q=85&auto=format&fit=crop"
+                 alt="Thú cưng PetCare">
+        </div>
+    </section>
+
+    <!-- ====== STATS ====== -->
+    <section style="background: white; border-bottom: 1px solid var(--gray-light);">
+        <div class="container" style="padding: 32px 20px;">
+            <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:0; text-align:center;">
+                <div style="padding: 20px; border-right: 1px solid var(--gray-light);">
+                    <div style="font-size:2rem;font-weight:800;color:var(--primary);">500+</div>
+                    <div style="color:var(--gray);font-size:0.9rem;margin-top:4px;">Khách hàng tin yêu</div>
+                </div>
+                <div style="padding: 20px; border-right: 1px solid var(--gray-light);">
+                    <div style="font-size:2rem;font-weight:800;color:var(--primary);">15+</div>
+                    <div style="color:var(--gray);font-size:0.9rem;margin-top:4px;">Dịch vụ chuyên nghiệp</div>
+                </div>
+                <div style="padding: 20px; border-right: 1px solid var(--gray-light);">
+                    <div style="font-size:2rem;font-weight:800;color:var(--primary);">5 ⭐</div>
+                    <div style="color:var(--gray);font-size:0.9rem;margin-top:4px;">Đánh giá trung bình</div>
+                </div>
+                <div style="padding: 20px;">
+                    <div style="font-size:2rem;font-weight:800;color:var(--primary);">3+</div>
+                    <div style="color:var(--gray);font-size:0.9rem;margin-top:4px;">Năm kinh nghiệm</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== FEATURED PRODUCTS ====== -->
+    <section class="section" style="background: var(--light);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Sản phẩm nổi bật</h2>
+                <p>Những sản phẩm được yêu thích nhất cho boss của bạn</p>
+            </div>
+            <div class="grid grid-4">
+                <div class="card" th:each="product : ${featuredProducts}">
+                    <div style="position:relative;overflow:hidden;">
+                        <img th:src="${product.imageUrl != null} ? ${product.imageUrl} : '/images/no-image.png'"
+                             th:alt="${product.name}" class="card-img">
+                        <span th:if="${product.hasDiscount()}"
+                              style="position:absolute;top:10px;left:10px;background:var(--danger);color:white;
+                                     font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:20px;"
+                              th:text="'-' + ${product.discountPercent} + '%'">-0%</span>
+                    </div>
+                    <div class="card-body">
+                        <div style="font-size:0.78rem;color:var(--gray);margin-bottom:4px;" th:if="${product.category != null}"
+                             th:text="${product.category?.name}">Danh mục</div>
+                        <h3 class="card-title" th:text="${product.name}">Sản phẩm</h3>
+                        <div style="display:flex;align-items:center;gap:4px;margin-bottom:8px;" th:if="${product.averageRating > 0}">
+                            <span style="color:#f59e0b;font-size:0.8rem;">★★★★★</span>
+                            <span style="font-size:0.78rem;color:var(--gray);" th:text="'(' + ${product.totalReviews} + ')'"></span>
+                        </div>
+                        <div class="card-price">
+                            <span th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                            <span class="old-price" th:if="${product.hasDiscount()}"
+                                  th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                        </div>
+                    </div>
+                    <div class="card-actions" style="display:flex;gap:8px;">
+                        <a th:href="@{/products/{id}(id=${product.id})}" class="btn btn-outline btn-sm" style="flex:1;">Chi tiết</a>
+                        <a th:href="@{/cart/add/{id}(id=${product.id})}" class="btn btn-primary btn-sm" style="flex:1;">
+                            <i class="fas fa-cart-plus"></i> Thêm
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3" th:if="${featuredProducts != null and !featuredProducts.isEmpty()}">
+                <a th:href="@{/products}" class="btn btn-outline">Xem tất cả sản phẩm <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="text-center mt-3" th:if="${featuredProducts == null or featuredProducts.isEmpty()}">
+                <p class="text-gray">Chưa có sản phẩm nổi bật</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== FEATURED SERVICES ====== -->
+    <section class="section" style="background: white;">
+        <div class="container">
+            <div class="section-title">
+                <h2>Dịch vụ chăm sóc</h2>
+                <p>Chăm sóc toàn diện cho boss yêu của bạn</p>
+            </div>
+            <div class="grid grid-3">
+                <div class="card" th:each="service : ${services}">
+                    <div style="position:relative;overflow:hidden;">
+                        <img th:src="${service.imageUrl != null} ? ${service.imageUrl} : '/images/no-image.png'"
+                             th:alt="${service.name}" class="card-img">
+                        <span th:if="${service.isFeatured}"
+                              style="position:absolute;top:10px;left:10px;background:var(--primary);color:white;
+                                     font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:20px;">
+                            🔥 Hot
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;" th:if="${service.averageRating > 0}">
+                            <span style="color:#f59e0b;">★</span>
+                            <span style="font-size:0.85rem;font-weight:600;" th:text="${#numbers.formatDecimal(service.averageRating,1,1)}">4.9</span>
+                        </div>
+                        <h3 class="card-title" th:text="${service.name}">Dịch vụ</h3>
+                        <p style="font-size:0.85rem;color:var(--gray);margin-bottom:10px;" th:if="${service.description != null}" th:text="${service.description}"></p>
+                        <div class="card-price" th:text="${service.formattedPrice}">0đ</div>
+                        <div class="card-meta">
+                            <span><i class="fas fa-clock"></i> <span th:text="${service.durationMinutes}">30</span> phút</span>
+                        </div>
+                    </div>
+                    <div class="card-actions" style="display:flex;gap:8px;">
+                        <a th:href="@{/services/{id}(id=${service.id})}" class="btn btn-outline btn-sm" style="flex:1;">
+                            <i class="fas fa-info-circle"></i> Chi tiết
+                        </a>
+                        <a th:href="@{/booking}" class="btn btn-primary btn-sm" style="flex:1;">
+                            <i class="fas fa-calendar-check"></i> Đặt lịch
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3" th:if="${services != null and !services.isEmpty()}">
+                <a th:href="@{/services}" class="btn btn-outline">Xem tất cả dịch vụ <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== WHY CHOOSE US ====== -->
+    <section class="section" style="background: var(--light);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Tại sao chọn PetCare?</h2>
+                <p>Chúng tôi luôn đặt sức khỏe và hạnh phúc của thú cưng lên hàng đầu</p>
+            </div>
+            <div class="grid grid-4">
+                <div style="text-align:center;padding:30px 20px;background:white;border-radius:16px;box-shadow:var(--shadow);">
+                    <div style="width:64px;height:64px;background:var(--primary-light);border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--primary);">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h4 style="margin-bottom:8px;font-weight:700;">Đội ngũ chuyên nghiệp</h4>
+                    <p style="color:var(--gray);font-size:0.88rem;line-height:1.6;">Bác sĩ thú y và nhân viên được đào tạo chuyên sâu, yêu thương động vật</p>
+                </div>
+                <div style="text-align:center;padding:30px 20px;background:white;border-radius:16px;box-shadow:var(--shadow);">
+                    <div style="width:64px;height:64px;background:#ecfdf5;border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--success);">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h4 style="margin-bottom:8px;font-weight:700;">An toàn tuyệt đối</h4>
+                    <p style="color:var(--gray);font-size:0.88rem;line-height:1.6;">Sản phẩm 100% tự nhiên, quy trình vệ sinh nghiêm ngặt, an toàn cho boss</p>
+                </div>
+                <div style="text-align:center;padding:30px 20px;background:white;border-radius:16px;box-shadow:var(--shadow);">
+                    <div style="width:64px;height:64px;background:#fff7ed;border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:#f97316;">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h4 style="margin-bottom:8px;font-weight:700;">Tận tâm chu đáo</h4>
+                    <p style="color:var(--gray);font-size:0.88rem;line-height:1.6;">Mỗi thú cưng được chăm sóc như thành viên trong gia đình, với tình yêu thương</p>
+                </div>
+                <div style="text-align:center;padding:30px 20px;background:white;border-radius:16px;box-shadow:var(--shadow);">
+                    <div style="width:64px;height:64px;background:#eff6ff;border-radius:50%;
+                                display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.5rem;color:var(--info);">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h4 style="margin-bottom:8px;font-weight:700;">Linh hoạt giờ phục vụ</h4>
+                    <p style="color:var(--gray);font-size:0.88rem;line-height:1.6;">Mở cửa 8:00 - 20:00, đặt lịch online dễ dàng, reminder tự động qua SMS/email</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====== CTA ====== -->
+    <section style="background: #0d0d0d; color: white; padding: 70px 0; text-align: center;">
+        <div class="container">
+            <h2 style="font-size:2.2rem;font-weight:800;margin-bottom:16px;">
+                Đặt lịch chăm sóc thú cưng<br>
+                <span style="background:linear-gradient(135deg,#a78bfa,#7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">ngay hôm nay!</span>
+            </h2>
+            <p style="color:rgba(255,255,255,0.65);font-size:1.05rem;margin:0 auto 36px;max-width:500px;line-height:1.7;">
+                Đội ngũ nhân viên chuyên nghiệp, tận tâm với thú cưng của bạn. Liên hệ ngay để được tư vấn miễn phí.
+            </p>
+            <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+                <a th:href="@{/booking}" class="btn-hero-primary" style="text-decoration:none;">
+                    <i class="fas fa-calendar-check"></i> Đặt lịch ngay
+                </a>
+                <a th:href="@{/contact}" class="btn-hero-outline" style="text-decoration:none;">
+                    <i class="fas fa-phone"></i> Liên hệ tư vấn
+                </a>
+            </div>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

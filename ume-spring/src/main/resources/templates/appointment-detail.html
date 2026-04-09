@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Chi tiết lịch hẹn</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section">
+        <div class="container" style="max-width: 800px;">
+            <div class="flex-between mb-3">
+                <h2 th:text="'Lịch hẹn #' + ${appointment.appointmentCode}">APT-001</h2>
+                <a th:href="@{/my-appointments}" class="btn btn-outline btn-sm">&laquo; Quay lại</a>
+            </div>
+
+            <div class="card" style="padding: 24px; margin-bottom: 20px;">
+                <div class="flex-between mb-2">
+                    <span class="badge" th:classappend="'badge-' + ${appointment.status.name().toLowerCase()}"
+                          th:text="${appointment.status.name() == 'PENDING'} ? 'Chờ xử lý' : (${appointment.status.name() == 'CONFIRMED'} ? 'Đã xác nhận' : (${appointment.status.name() == 'IN_PROGRESS'} ? 'Đang thực hiện' : (${appointment.status.name() == 'COMPLETED'} ? 'Hoàn thành' : 'Đã hủy')))">PENDING</span>
+                    <span class="badge" th:classappend="'badge-' + ${appointment.paymentStatus.name().toLowerCase()}"
+                          th:text="${appointment.paymentStatus.name() == 'UNPAID'} ? 'Chưa thanh toán' : (${appointment.paymentStatus.name() == 'PAID'} ? 'Đã thanh toán' : 'Đã hoàn tiền')">UNPAID</span>
+                </div>
+
+                <div class="grid grid-2" style="gap: 24px;">
+                    <div>
+                        <h3 class="mb-1">Thông tin lịch hẹn</h3>
+                        <p><strong>Ngày:</strong> <span th:text="${#temporals.format(appointment.appointmentDate, 'dd/MM/yyyy')}">01/01/2024</span></p>
+                        <p><strong>Giờ bắt đầu:</strong> <span th:text="${appointment.startTime}">09:00</span></p>
+                        <p th:if="${appointment.endTime != null}"><strong>Giờ kết thúc:</strong> <span th:text="${appointment.endTime}">10:00</span></p>
+                        <p th:if="${appointment.staff != null}"><strong>Nhân viên:</strong> <span th:text="${appointment.staff.fullName}">Staff</span></p>
+                        <p th:if="${appointment.pet != null}"><strong>Thú cưng:</strong> <span th:text="${appointment.pet.name}">Pet</span></p>
+                        <p th:if="${appointment.notes != null}"><strong>Ghi chú:</strong> <span th:text="${appointment.notes}">Notes</span></p>
+                    </div>
+                    <div>
+                        <h3 class="mb-1">Dịch vụ đã chọn</h3>
+                        <div th:each="svc : ${appointment.services}" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--gray-light);">
+                            <span th:text="${svc.serviceName}">Dịch vụ</span>
+                            <span th:text="${#numbers.formatDecimal(svc.price, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 12px 0; font-weight: 700; font-size: 1.1rem;">
+                            <span>Tổng cộng</span>
+                            <span class="text-primary" th:text="${#numbers.formatDecimal(appointment.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${appointment.cancelReason != null}" class="alert alert-danger">
+                <strong>Lý do hủy:</strong> <span th:text="${appointment.cancelReason}">Lý do</span>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

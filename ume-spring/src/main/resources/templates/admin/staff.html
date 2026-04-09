@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý nhân viên</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý nhân viên</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Danh sách nhân viên hệ thống</p>
+                </div>
+                <a th:href="@{/admin/staff/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm nhân viên</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách nhân viên</span>
+                    <span style="font-size: 0.8rem; color: #6b7280; font-weight: 400;" th:text="'Tổng: ' + ${staffList.size()} + ' nhân viên'"></span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Avatar</th>
+                                <th>Mã NV</th>
+                                <th>Họ tên</th>
+                                <th>Chức vụ</th>
+                                <th>Cấp bậc</th>
+                                <th>Chuyên môn</th>
+                                <th>Trạng thái</th>
+                                <th>Đánh giá</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${staffList}">
+                                <td>
+                                    <img th:if="${s.avatarUrl != null}" th:src="${s.avatarUrl}" alt="" style="width: 40px; height: 40px; object-fit: cover; border-radius: 50%;">
+                                    <span th:unless="${s.avatarUrl != null}" style="display: inline-flex; width: 40px; height: 40px; background: #dbeafe; color: #2563eb; border-radius: 50%; align-items: center; justify-content: center; font-weight: 700;" th:text="${#strings.substring(s.fullName, 0, 1)}">N</span>
+                                </td>
+                                <td th:text="${s.staffCode}" style="font-weight: 600; color: #7c3aed;">NV001</td>
+                                <td>
+                                    <div th:text="${s.fullName}" style="font-weight: 600;"></div>
+                                    <div th:if="${s.nickName}" th:text="'(' + ${s.nickName} + ')'" style="font-size: 0.8rem; color: #9ca3af;"></div>
+                                </td>
+                                <td th:text="${s.position ?: '-'}" style="font-size: 0.88rem;">Groomer</td>
+                                <td th:text="${s.level ?: '-'}" style="font-size: 0.88rem;">Senior</td>
+                                <td th:text="${s.specialties ?: '-'}" style="font-size: 0.85rem; color: #6b7280; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${s.status.name() == 'ACTIVE'} ? 'apt-badge-green' : (${s.status.name() == 'ON_LEAVE'} ? 'apt-badge-yellow' : 'apt-badge-red')"
+                                          th:text="${s.status.name() == 'ACTIVE'} ? 'Đang làm' : (${s.status.name() == 'ON_LEAVE'} ? 'Nghỉ phép' : 'Nghỉ việc')">Status</span>
+                                </td>
+                                <td>
+                                    <span style="color: #f59e0b;"><i class="fas fa-star"></i></span>
+                                    <span th:text="${s.averageRating != null} ? ${#numbers.formatDecimal(s.averageRating, 1, 1)} : '0.0'">4.5</span>
+                                    <span style="color: #9ca3af; font-size: 0.8rem;" th:text="'(' + ${s.totalReviews} + ')'"></span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/staff/edit/{id}(id=${s.id})}" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                                        <form th:action="@{/admin/staff/delete/{id}(id=${s.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa nhân viên này?')">
+                                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(staffList)}">
+                                <td colspan="9" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-id-badge" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có nhân viên nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

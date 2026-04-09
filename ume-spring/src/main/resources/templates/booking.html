@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Đặt lịch</title></head>
+<body>
+<main layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>📅 Đặt lịch hẹn</h1>
+        <p>Đặt lịch nhanh chóng, chúng tôi sẽ liên hệ xác nhận trong vài phút</p>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="container">
+        <div class="booking-steps">
+            <div class="step-item">
+                <div class="step-circle active">1</div>
+                <div class="step-label active">Dịch vụ</div>
+            </div>
+            <div class="step-item">
+                <div class="step-circle">2</div>
+                <div class="step-label">Nhân viên</div>
+            </div>
+            <div class="step-item">
+                <div class="step-circle">3</div>
+                <div class="step-label">Ngày giờ</div>
+            </div>
+            <div class="step-item">
+                <div class="step-circle">4</div>
+                <div class="step-label">Thú cưng</div>
+            </div>
+            <div class="step-item">
+                <div class="step-circle">5</div>
+                <div class="step-label">Xác nhận</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 56px;">
+        <div class="card" style="padding: 32px; max-width: 800px; margin: 0 auto;">
+            <form th:action="@{/booking}" method="post" onsubmit="return validateBookingServices()">
+
+                <!-- Service Selection -->
+                <div class="form-group" style="margin-bottom:24px;">
+                    <label style="font-weight:700; font-size:1rem; display:block; margin-bottom:14px;">
+                        <i class="fas fa-concierge-bell text-primary"></i> Chọn dịch vụ <span style="color:var(--danger);">*</span>
+                    </label>
+                    <div style="margin-bottom: 10px; color: #6b7280; font-size: 0.9rem;">
+                        Bạn có thể chọn <b>1 hoặc nhiều dịch vụ</b> cho cùng một lịch hẹn.
+                    </div>
+                    <div th:each="service : ${services}">
+                        <label class="service-radio-item">
+                            <input type="checkbox" name="serviceIds" th:value="${service.id}">
+                            <img class="service-radio-img"
+                                 th:src="${service.imageUrl != null} ? ${service.imageUrl} : '/images/no-image.png'"
+                                 th:alt="${service.name}">
+                            <div class="service-radio-info">
+                                <strong th:text="${service.name}">Dịch vụ</strong>
+                                <small>
+                                    <i class="fas fa-clock"></i> <span th:text="${service.durationMinutes}">30</span> phút
+                                    <span th:if="${service.description != null}"> · <span th:text="${service.description}">Mô tả</span></span>
+                                </small>
+                            </div>
+                            <span class="service-radio-price" th:text="${service.formattedPrice + ' đ'}">0 đ</span>
+                        </label>
+                    </div>
+                    <small style="display:block; margin-top: 8px; color: #9ca3af;">Hệ thống sẽ tự cộng tổng giá từ các dịch vụ bạn đã chọn.</small>
+                </div>
+
+                <div class="grid grid-2">
+                    <!-- Staff -->
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tie" style="color:var(--primary);"></i> Chọn nhân viên</label>
+                        <select name="staffId" class="form-control">
+                            <option value="">Để salon sắp xếp</option>
+                            <option th:each="staff : ${staffList}" th:value="${staff.id}" th:text="${staff.fullName}">Staff</option>
+                        </select>
+                    </div>
+
+                    <!-- Pet -->
+                    <div class="form-group">
+                        <label><i class="fas fa-paw" style="color:var(--primary);"></i> Chọn thú cưng</label>
+                        <select name="petId" class="form-control">
+                            <option value="">Không chọn</option>
+                            <option th:each="pet : ${pets}" th:value="${pet.id}" th:text="${pet.name}">Pet</option>
+                        </select>
+                    </div>
+
+                    <!-- Date -->
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt" style="color:var(--primary);"></i> Ngày hẹn <span style="color:var(--danger);">*</span></label>
+                        <input type="date" name="appointmentDate" class="form-control" required>
+                    </div>
+
+                    <!-- Time -->
+                    <div class="form-group">
+                        <label><i class="fas fa-clock" style="color:var(--primary);"></i> Giờ hẹn <span style="color:var(--danger);">*</span></label>
+                        <input type="time" name="startTime" class="form-control" required>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="form-group">
+                    <label><i class="fas fa-sticky-note" style="color:var(--primary);"></i> Ghi chú</label>
+                    <textarea name="notes" class="form-control" rows="3" placeholder="Yêu cầu đặc biệt, thông tin thêm về thú cưng..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:8px;">
+                    <i class="fas fa-calendar-check"></i> Xác nhận đặt lịch
+                </button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

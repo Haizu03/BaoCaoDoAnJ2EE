@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý khuyến mãi</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý khuyến mãi</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Mã giảm giá và chương trình khuyến mãi</p>
+                </div>
+                <a th:href="@{/admin/promotions/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm khuyến mãi</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách khuyến mãi</span>
+                    <span style="font-size: 0.8rem; color: #6b7280; font-weight: 400;" th:text="|Tổng: ${#lists.size(promotions)} mã|"></span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Mô tả</th>
+                                <th>Loại giảm</th>
+                                <th>Giá trị</th>
+                                <th>Đơn tối thiểu</th>
+                                <th>Đã dùng</th>
+                                <th>Thời hạn</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${promotions}">
+                                <td style="font-weight: 700; color: #7c3aed; letter-spacing: 1px;" th:text="${p.code}">CODE</td>
+                                <td style="font-size: 0.88rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                                    th:text="${p.description != null and !#strings.isEmpty(p.description) ? p.description : '-'}">-</td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${p.discountType != null and p.discountType.name() == 'PERCENTAGE'} ? 'apt-badge-blue' : 'apt-badge-green'"
+                                          th:text="${p.discountType != null and p.discountType.name() == 'PERCENTAGE'} ? 'Phần trăm' : 'Cố định'">Loại</span>
+                                </td>
+                                <td style="font-weight: 600;">
+                                    <span th:if="${p.discountType != null and p.discountType.name() == 'PERCENTAGE'}"
+                                          th:text="|${p.discountValue}%|"></span>
+                                    <span th:unless="${p.discountType != null and p.discountType.name() == 'PERCENTAGE'}"
+                                          th:text="${p.discountValue != null ? #numbers.formatDecimal(p.discountValue, 0, 'COMMA', 0, 'POINT') + 'đ' : '-'}"></span>
+                                </td>
+                                <td style="font-size: 0.88rem;"
+                                    th:text="${p.minOrderAmount != null ? #numbers.formatDecimal(p.minOrderAmount, 0, 'COMMA', 0, 'POINT') + 'đ' : '-'}">-</td>
+                                <td>
+                                    <span th:text="${p.usedCount != null ? p.usedCount : 0}">0</span>
+                                    <span th:if="${p.usageLimit != null}" th:text="|/${p.usageLimit}|" style="color: #9ca3af;"></span>
+                                    <span th:unless="${p.usageLimit != null}" style="color: #9ca3af;">/ ∞</span>
+                                </td>
+                                <td style="font-size: 0.83rem; color: #6b7280;">
+                                    <div th:if="${p.startDate != null}" th:text="|Từ: ${#temporals.format(p.startDate, 'dd/MM/yyyy')}|"></div>
+                                    <div th:if="${p.endDate != null}" th:text="|Đến: ${#temporals.format(p.endDate, 'dd/MM/yyyy')}|"></div>
+                                    <span th:if="${p.startDate == null and p.endDate == null}">Không giới hạn</span>
+                                </td>
+                                <td>
+                                    <span th:if="${p.valid}" class="apt-badge apt-badge-green">Hiệu lực</span>
+                                    <span th:unless="${p.valid}" class="apt-badge apt-badge-red">Hết hạn</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/promotions/edit/{id}(id=${p.id})}" class="btn btn-sm btn-outline" title="Sửa"><i class="fas fa-edit"></i></a>
+                                        <form th:action="@{/admin/promotions/delete/{id}(id=${p.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa khuyến mãi này?')">
+                                            <button class="btn btn-sm btn-danger" title="Xóa"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(promotions)}">
+                                <td colspan="9" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-gift" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có khuyến mãi nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

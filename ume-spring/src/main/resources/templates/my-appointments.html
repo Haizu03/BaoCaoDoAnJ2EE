@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Lịch hẹn của tôi</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section">
+        <div class="container">
+            <div class="flex-between mb-3">
+                <h2>Lịch hẹn của tôi</h2>
+                <a th:href="@{/booking}" class="btn btn-primary"><i class="fas fa-calendar-plus"></i> Đặt lịch mới</a>
+            </div>
+
+            <div th:if="${!appointments.isEmpty()}">
+                <div class="card" th:each="apt : ${appointments}" style="padding: 20px; margin-bottom: 16px;">
+                    <div class="flex-between mb-1">
+                        <div>
+                            <strong th:text="'Lịch hẹn #' + ${apt.appointmentCode}">APT-001</strong>
+                            <span class="text-gray" style="margin-left: 12px;"
+                                  th:text="${#temporals.format(apt.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                        </div>
+                        <span class="badge" th:classappend="'badge-' + ${apt.status.name().toLowerCase()}"
+                              th:text="${apt.status.name() == 'PENDING'} ? 'Chờ xử lý' : (${apt.status.name() == 'CONFIRMED'} ? 'Đã xác nhận' : (${apt.status.name() == 'IN_PROGRESS'} ? 'Đang thực hiện' : (${apt.status.name() == 'COMPLETED'} ? 'Hoàn thành' : 'Đã hủy')))">PENDING</span>
+                    </div>
+                    <div class="text-gray mb-1" style="font-size: 0.9rem;">
+                        <i class="fas fa-calendar"></i> <span th:text="${#temporals.format(apt.appointmentDate, 'dd/MM/yyyy')}">01/01/2024</span>
+                        <i class="fas fa-clock" style="margin-left: 12px;"></i> <span th:text="${apt.startTime}">09:00</span>
+                        <span th:if="${apt.staff != null}" style="margin-left: 12px;">
+                            <i class="fas fa-user"></i> <span th:text="${apt.staff.fullName}">Nhân viên</span>
+                        </span>
+                    </div>
+                    <div th:if="${apt.services != null and !apt.services.isEmpty()}" class="mb-1">
+                        <span th:each="svc : ${apt.services}" class="badge" style="background: var(--gray-light); margin-right: 4px;"
+                              th:text="${svc.serviceName}">Dịch vụ</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="card-price" th:if="${apt.totalAmount != null}"
+                              th:text="${#numbers.formatDecimal(apt.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                        <div style="display: flex; gap: 8px;">
+                            <a th:href="@{/my-appointments/{id}(id=${apt.id})}" class="btn btn-outline btn-sm">Chi tiết</a>
+                            <form th:if="${apt.status.name() == 'PENDING'}" th:action="@{/my-appointments/{id}/cancel(id=${apt.id})}" method="post"
+                                  onsubmit="return confirm('Bạn có chắc muốn hủy lịch hẹn này?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Hủy lịch</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center" th:if="${appointments.isEmpty()}">
+                <p class="text-gray" style="font-size: 1.1rem; margin-bottom: 20px;">Bạn chưa có lịch hẹn nào.</p>
+                <a th:href="@{/booking}" class="btn btn-primary">Đặt lịch ngay</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

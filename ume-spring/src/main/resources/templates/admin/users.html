@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý người dùng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success" style="background: #d4edda; color: #155724; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #c3e6cb;">
+                <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #f5c6cb;">
+                <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+            </div>
+
+            <div class="admin-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý người dùng</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Danh sách tài khoản hệ thống</p>
+                </div>
+                <a th:href="@{/admin/users/add-staff}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Thêm nhân viên
+                </a>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="admin-card" style="margin-bottom: 16px;">
+                <form th:action="@{/admin/users}" method="get" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+                        <label style="font-size: 0.8rem; color: #6b7280; margin-bottom: 4px; display: block;">Tìm kiếm</label>
+                        <input type="text" name="search" class="form-control" placeholder="Tên, email, số điện thoại..." th:value="${search}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.8rem; color: #6b7280; margin-bottom: 4px; display: block;">Vai trò</label>
+                        <select name="role" class="form-control" style="width: 150px;">
+                            <option value="">Tất cả</option>
+                            <option value="CUSTOMER" th:selected="${role == 'CUSTOMER'}">Khách hàng</option>
+                            <option value="STAFF" th:selected="${role == 'STAFF'}">Nhân viên</option>
+                            <option value="ADMIN" th:selected="${role == 'ADMIN'}">Admin</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Tìm</button>
+                    <a th:href="@{/admin/users}" class="btn btn-outline">Đặt lại</a>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách người dùng</span>
+                    <span style="font-size: 0.8rem; color: #6b7280; font-weight: 400;" th:text="'Tổng: ' + ${users.size()} + ' kết quả'">Tổng</span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Avatar</th>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>SĐT</th>
+                                <th>Vai trò</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày đăng ký</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${users}">
+                                <td>
+                                    <img th:if="${user.avatarUrl != null}" th:src="@{'/' + ${user.avatarUrl}}" alt="" style="width: 36px; height: 36px; object-fit: cover; border-radius: 50%; border: 2px solid #e9d5ff;">
+                                    <span th:unless="${user.avatarUrl != null}" style="display: inline-flex; width: 36px; height: 36px; background: #ede9fe; color: #7c3aed; border-radius: 50%; align-items: center; justify-content: center; font-weight: 700;" th:text="${#strings.substring(user.fullName, 0, 1)}">A</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/admin/users/{id}(id=${user.id})}" th:text="${user.fullName}" style="font-weight: 600; color: var(--dark); text-decoration: none;">Tên</a>
+                                </td>
+                                <td th:text="${user.email}" style="color: #6b7280; font-size: 0.88rem;">email</td>
+                                <td th:text="${user.phoneNumber ?: '-'}" style="font-size: 0.88rem;">0123</td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${user.role.name() == 'ADMIN'} ? 'apt-badge-red' : (${user.role.name() == 'STAFF'} ? 'apt-badge-blue' : 'apt-badge-green')"
+                                          th:text="${user.role.name() == 'ADMIN'} ? 'Admin' : (${user.role.name() == 'STAFF'} ? 'Nhân viên' : 'Khách hàng')">Role</span>
+                                </td>
+                                <td>
+                                    <span th:if="${user.isActive}" class="apt-badge apt-badge-green">Hoạt động</span>
+                                    <span th:unless="${user.isActive}" class="apt-badge apt-badge-red">Bị khóa</span>
+                                </td>
+                                <td th:text="${#temporals.format(user.createdAt, 'dd/MM/yyyy')}" style="font-size: 0.85rem; color: #6b7280;">01/01/2024</td>
+                                <td>
+                                    <div style="display: flex; gap: 6px; align-items: center;">
+                                        <a th:href="@{/admin/users/{id}(id=${user.id})}" class="btn btn-sm btn-outline" title="Xem chi tiết"><i class="fas fa-eye"></i></a>
+                                        <!-- Sửa/Xóa chỉ cho nhân viên, không cho Admin -->
+                                        <a th:if="${user.role.name() != 'ADMIN'}" th:href="@{/admin/users/edit/{id}(id=${user.id})}" class="btn btn-sm btn-outline" title="Sửa" style="color: #667eea; border-color: #667eea;">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form th:action="@{/admin/users/{id}/toggle-active(id=${user.id})}" method="post" style="display: inline;">
+                                            <button class="btn btn-sm" th:classappend="${user.isActive} ? 'btn-danger' : 'btn-success'"
+                                                    th:text="${user.isActive} ? 'Khóa' : 'Mở'">Toggle</button>
+                                        </form>
+                                        <form th:if="${user.role.name() != 'ADMIN'}" th:action="@{/admin/users/delete/{id}(id=${user.id})}" method="post" style="display: inline;"
+                                              onsubmit="return confirm('Bạn có chắc muốn xóa tài khoản này?');">
+                                            <button class="btn btn-sm btn-danger" title="Xóa"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(users)}">
+                                <td colspan="8" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Không tìm thấy người dùng nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages > 1}" style="display: flex; justify-content: center; gap: 6px; margin-top: 20px;">
+                <a th:if="${currentPage > 0}" th:href="@{/admin/users(page=${currentPage - 1}, search=${search})}" class="btn btn-sm btn-outline">&laquo;</a>
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a th:href="@{/admin/users(page=${i}, search=${search})}"
+                       th:text="${i + 1}"
+                       th:classappend="${i == currentPage} ? 'active'" class="btn btn-sm btn-outline">1</a>
+                </th:block>
+                <a th:if="${currentPage < totalPages - 1}" th:href="@{/admin/users(page=${currentPage + 1}, search=${search})}" class="btn btn-sm btn-outline">&raquo;</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

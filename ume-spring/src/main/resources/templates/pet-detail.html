@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title th:text="${pet.name}">Chi tiết thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+
+<style>
+    .pd-breadcrumb {
+        padding: 16px 0;
+        font-size: 0.85rem;
+        color: #94a3b8;
+    }
+    .pd-breadcrumb a { color: #7c3aed; text-decoration: none; font-weight: 600; }
+    .pd-breadcrumb a:hover { text-decoration: underline; }
+
+    .pd-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 32px;
+    }
+    @media (max-width: 768px) { .pd-grid { grid-template-columns: 1fr; } }
+
+    .pd-gallery {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    .pd-gallery img {
+        width: 100%;
+        height: 480px;
+        object-fit: cover;
+        display: block;
+    }
+    .pd-gallery-badge {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        padding: 6px 18px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #fff;
+    }
+    .bg-sale { background: linear-gradient(135deg, #f59e0b, #f97316); }
+    .bg-adopt { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+
+    .pd-info { display: flex; flex-direction: column; }
+
+    .pd-name {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 8px;
+        line-height: 1.2;
+    }
+
+    .pd-price-box {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 16px 20px;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border-radius: 14px;
+    }
+    .pd-price-main {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: #dc2626;
+    }
+    .pd-price-old {
+        font-size: 1rem;
+        color: #9ca3af;
+        text-decoration: line-through;
+    }
+    .pd-price-free {
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: #16a34a;
+    }
+
+    .pd-specs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .pd-spec {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+    .pd-spec-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #ede9fe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .pd-spec-label {
+        font-size: 0.72rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+    }
+    .pd-spec-value {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .pd-health-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    .pd-health-chip {
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .pd-chip-yes { background: #dcfce7; color: #166534; }
+    .pd-chip-no { background: #fee2e2; color: #991b1b; }
+
+    .pd-cart-btn {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .pd-cart-btn:hover { background: linear-gradient(135deg, #6d28d9, #5b21b6); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.3); }
+
+    .pd-section {
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+    .pd-section h2 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin: 0 0 12px;
+        color: #1e293b;
+    }
+    .pd-section p, .pd-section div { line-height: 1.7; color: #475569; }
+
+    .pd-owner-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .pd-owner-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+    .pd-owner-name { font-weight: 700; color: #1e293b; font-size: 0.95rem; }
+    .pd-owner-contact { font-size: 0.82rem; color: #64748b; }
+
+    .pd-qr-box {
+        text-align: center;
+        padding: 20px;
+        background: #f8fafc;
+        border-radius: 14px;
+        border: 2px dashed #e2e8f0;
+    }
+    .pd-qr-box img { border-radius: 10px; margin-bottom: 8px; }
+    .pd-qr-code { font-family: monospace; font-weight: 700; color: #7c3aed; font-size: 0.9rem; }
+</style>
+
+    <div class="container" style="padding-top: 0; padding-bottom: 48px;">
+
+        <!-- Breadcrumb -->
+        <div class="pd-breadcrumb">
+            <a th:href="@{/pets}">🐾 Thú cưng</a> &nbsp;/&nbsp; <span th:text="${pet.name}">Tên</span>
+        </div>
+
+        <!-- Main Grid: Image + Info -->
+        <div class="pd-grid">
+
+            <!-- Gallery -->
+            <div class="pd-gallery">
+                <img th:src="${pet.imageUrl != null} ? ${pet.imageUrl} : '/images/no-image.png'" th:alt="${pet.name}">
+                <span class="pd-gallery-badge bg-sale" th:if="${pet.listingType.name() == 'SALE'}">🏷️ Đang bán</span>
+                <span class="pd-gallery-badge bg-adopt" th:if="${pet.listingType.name() == 'ADOPTION'}">❤️ Nhận nuôi</span>
+            </div>
+
+            <!-- Info -->
+            <div class="pd-info">
+                <h1 class="pd-name" th:text="${pet.name}">Tên thú cưng</h1>
+
+                <!-- Price -->
+                <div class="pd-price-box" th:if="${pet.listingPrice != null}">
+                    <span class="pd-price-main" th:text="${pet.formattedPrice}">0đ</span>
+                    <span class="pd-price-old" th:if="${pet.originalPrice != null}"
+                          th:text="${#numbers.formatDecimal(pet.originalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                </div>
+                <div class="pd-price-box" th:if="${pet.listingType.name() == 'ADOPTION' and pet.listingPrice == null}"
+                     style="background: linear-gradient(135deg, #d1fae5, #a7f3d0);">
+                    <span class="pd-price-free">Miễn phí nhận nuôi</span>
+                </div>
+
+                <!-- Specs Grid -->
+                <div class="pd-specs">
+                    <div class="pd-spec" th:if="${pet.type != null}">
+                        <div class="pd-spec-icon">🐾</div>
+                        <div><div class="pd-spec-label">Loài</div><div class="pd-spec-value" th:text="${pet.type}">Chó</div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.breed != null}">
+                        <div class="pd-spec-icon">🧬</div>
+                        <div><div class="pd-spec-label">Giống</div><div class="pd-spec-value" th:text="${pet.breed}">Poodle</div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.age != null}">
+                        <div class="pd-spec-icon">📅</div>
+                        <div><div class="pd-spec-label">Tuổi</div><div class="pd-spec-value"><span th:text="${pet.age}">1</span> <span th:text="${pet.ageUnit ?: 'tuổi'}">tuổi</span></div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.gender != null}">
+                        <div class="pd-spec-icon">⚧</div>
+                        <div><div class="pd-spec-label">Giới tính</div><div class="pd-spec-value" th:text="${pet.gender}">Đực</div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.color != null}">
+                        <div class="pd-spec-icon">🎨</div>
+                        <div><div class="pd-spec-label">Màu sắc</div><div class="pd-spec-value" th:text="${pet.color}">Trắng</div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.weight != null}">
+                        <div class="pd-spec-icon">⚖️</div>
+                        <div><div class="pd-spec-label">Cân nặng</div><div class="pd-spec-value"><span th:text="${pet.weight}">3</span> <span th:text="${pet.weightUnit ?: 'kg'}">kg</span></div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.origin != null}">
+                        <div class="pd-spec-icon">🌍</div>
+                        <div><div class="pd-spec-label">Nguồn gốc</div><div class="pd-spec-value" th:text="${pet.origin}">Việt Nam</div></div>
+                    </div>
+                    <div class="pd-spec" th:if="${pet.microchipId != null}">
+                        <div class="pd-spec-icon">📟</div>
+                        <div><div class="pd-spec-label">Microchip</div><div class="pd-spec-value" th:text="${pet.microchipId}">ID</div></div>
+                    </div>
+                </div>
+
+                <!-- Health Chips -->
+                <div class="pd-health-row">
+                    <span class="pd-health-chip" th:classappend="${pet.vaccinated} ? 'pd-chip-yes' : 'pd-chip-no'">
+                        <span th:if="${pet.vaccinated}">✅</span><span th:unless="${pet.vaccinated}">❌</span>
+                        <span th:text="${pet.vaccinated} ? 'Đã tiêm phòng' : 'Chưa tiêm phòng'">Tiêm phòng</span>
+                    </span>
+                    <span class="pd-health-chip" th:classappend="${pet.neutered} ? 'pd-chip-yes' : 'pd-chip-no'">
+                        <span th:if="${pet.neutered}">✅</span><span th:unless="${pet.neutered}">❌</span>
+                        <span th:text="${pet.neutered} ? 'Đã triệt sản' : 'Chưa triệt sản'">Triệt sản</span>
+                    </span>
+                </div>
+
+                <!-- Add to Cart -->
+                <div th:if="${pet.listingType.name() != 'NONE'}">
+                    <form th:action="@{/cart/add}" method="post">
+                        <input type="hidden" name="petId" th:value="${pet.id}">
+                        <button type="submit" class="pd-cart-btn">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span th:if="${pet.listingType.name() == 'SALE'}">Thêm vào giỏ hàng</span>
+                            <span th:if="${pet.listingType.name() == 'ADOPTION'}">Đăng ký nhận nuôi</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- QR Code -->
+                <div th:if="${pet.qrCode != null}" class="pd-qr-box">
+                    <p style="margin: 0 0 8px; font-size: 0.82rem; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px;">Mã QR thú cưng</p>
+                    <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=' + ${pet.qrCode}" alt="QR Code" width="150" height="150">
+                    <p class="pd-qr-code" th:text="${pet.qrCode}">PET-XXXXXXXX</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description Section -->
+        <div th:if="${pet.description != null}" class="pd-section">
+            <h2>📝 Mô tả chi tiết</h2>
+            <div th:utext="${pet.description}">Mô tả</div>
+        </div>
+
+        <!-- Health Notes -->
+        <div th:if="${pet.healthNotes != null}" class="pd-section">
+            <h2>🏥 Ghi chú sức khỏe</h2>
+            <p th:text="${pet.healthNotes}">Ghi chú</p>
+        </div>
+
+        <!-- Owner Info -->
+        <div th:if="${pet.owner != null}" class="pd-section">
+            <h2>👤 Người đăng</h2>
+            <div class="pd-owner-card">
+                <div class="pd-owner-avatar" th:text="${pet.owner.fullName != null} ? ${pet.owner.fullName.substring(0,1)} : 'U'">U</div>
+                <div>
+                    <div class="pd-owner-name" th:text="${pet.owner.fullName}">Chủ nhân</div>
+                    <div class="pd-owner-contact">
+                        <span th:if="${pet.owner.phoneNumber != null}"><i class="fas fa-phone"></i> <span th:text="${pet.owner.phoneNumber}">0123</span></span>
+                        <span th:if="${pet.owner.phoneNumber != null and pet.owner.email != null}">&nbsp;·&nbsp;</span>
+                        <span th:if="${pet.owner.email != null}"><i class="fas fa-envelope"></i> <span th:text="${pet.owner.email}">email</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>
+    </div>
+</main>
+</body>
+</html>

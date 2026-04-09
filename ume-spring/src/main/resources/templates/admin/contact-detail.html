@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Chi tiết liên hệ</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Chi tiết liên hệ</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Xem và phản hồi liên hệ</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <form th:action="@{/admin/contacts/{id}/status(id=${contact.id})}" method="post" style="display: inline;">
+                        <input type="hidden" name="status" value="CLOSED">
+                        <button class="btn btn-outline" th:if="${contact.status.name() != 'CLOSED'}"><i class="fas fa-times-circle"></i> Đóng</button>
+                    </form>
+                    <a th:href="@{/admin/contacts}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Quay lại</a>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Contact info -->
+                <div class="admin-card">
+                    <div class="admin-card-title-row"><span><i class="fas fa-user"></i> Thông tin người gửi</span></div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; width: 120px; color: #6b7280;">Họ tên</td>
+                            <td style="padding: 10px 0; font-weight: 600;" th:text="${contact.fullName}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Email</td>
+                            <td style="padding: 10px 0;" th:text="${contact.email ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">SĐT</td>
+                            <td style="padding: 10px 0;" th:text="${contact.phone ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Chủ đề</td>
+                            <td style="padding: 10px 0;" th:text="${contact.subject ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Trạng thái</td>
+                            <td style="padding: 10px 0;">
+                                <span class="apt-badge"
+                                      th:classappend="${contact.status.name() == 'NEW'} ? 'apt-badge-yellow' : (${contact.status.name() == 'READ'} ? 'apt-badge-blue' : (${contact.status.name() == 'REPLIED'} ? 'apt-badge-green' : 'apt-badge-gray'))"
+                                      th:text="${contact.status.name() == 'NEW'} ? 'Mới' : (${contact.status.name() == 'READ'} ? 'Đã xem' : (${contact.status.name() == 'REPLIED'} ? 'Đã trả lời' : 'Đóng'))"></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Ngày gửi</td>
+                            <td style="padding: 10px 0;" th:text="${#temporals.format(contact.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Message -->
+                <div class="admin-card">
+                    <div class="admin-card-title-row"><span><i class="fas fa-envelope"></i> Nội dung tin nhắn</span></div>
+                    <div style="background: #f9fafb; padding: 16px; border-radius: 8px; line-height: 1.7; color: #374151;" th:text="${contact.message}"></div>
+
+                    <!-- Admin reply -->
+                    <div th:if="${contact.adminNote != null}" style="margin-top: 16px; padding: 16px; background: #f0f9ff; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                        <div style="font-size: 0.85rem; font-weight: 600; color: #2563eb; margin-bottom: 6px;"><i class="fas fa-reply"></i> Ghi chú Admin</div>
+                        <p style="margin: 0; color: #374151; line-height: 1.6;" th:text="${contact.adminNote}"></p>
+                    </div>
+
+                    <!-- Reply form -->
+                    <form th:action="@{/admin/contacts/{id}/reply(id=${contact.id})}" method="post" style="margin-top: 16px;">
+                        <div class="form-group">
+                            <label>Phản hồi / Ghi chú</label>
+                            <textarea name="adminNote" class="form-control" rows="3" th:text="${contact.adminNote}" placeholder="Nhập phản hồi cho liên hệ này..."></textarea>
+                        </div>
+                        <button class="btn btn-primary"><i class="fas fa-paper-plane"></i> Gửi phản hồi</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

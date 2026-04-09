@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý thương hiệu</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý thương hiệu</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Danh sách thương hiệu sản phẩm</p>
+                </div>
+                <a th:href="@{/admin/brands/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm thương hiệu</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách thương hiệu</span>
+                    <a th:href="@{/admin/products}" class="admin-link-gray">Xem sản phẩm &rarr;</a>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Logo</th>
+                                <th>Tên thương hiệu</th>
+                                <th>Slug</th>
+                                <th>Mô tả</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="brand : ${brands}">
+                                <td>
+                                    <img th:if="${brand.logoUrl != null}" th:src="${brand.logoUrl}" alt="" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid #f3e8ff;">
+                                    <div th:unless="${brand.logoUrl != null}" style="width: 44px; height: 44px; background: #ede9fe; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #7c3aed; font-weight: 700; font-size: 0.8rem;" th:text="${#strings.substring(brand.name, 0, 2).toUpperCase()}">BR</div>
+                                </td>
+                                <td style="font-weight: 600;" th:text="${brand.name}">Brand</td>
+                                <td style="font-size: 0.82rem; color: #9ca3af; font-family: monospace;" th:text="${brand.slug}">slug</td>
+                                <td style="font-size: 0.85rem; color: #6b7280;" th:text="${brand.description != null ? #strings.abbreviate(brand.description, 60) : '-'}">-</td>
+                                <td>
+                                    <span th:if="${brand.isActive}" class="apt-badge apt-badge-green">Hiển thị</span>
+                                    <span th:unless="${brand.isActive}" class="apt-badge apt-badge-red">Ẩn</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/brands/{id}/edit(id=${brand.id})}" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                                        <form th:action="@{/admin/brands/{id}/delete(id=${brand.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa thương hiệu này?')">
+                                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(brands)}">
+                                <td colspan="6" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-trademark" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có thương hiệu nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

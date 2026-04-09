@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Thanh toán</title></head>
+<body>
+<main layout:fragment="content">
+
+<style>
+    .ck-page { display: grid; grid-template-columns: 1fr 420px; gap: 32px; padding: 32px 0; }
+    @media (max-width: 900px) { .ck-page { grid-template-columns: 1fr; } }
+    .ck-section {
+        background: #fff;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        border: 1px solid #f1f5f9;
+    }
+    .ck-section h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin: 0 0 18px;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .ck-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ck-form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .ck-field { margin-bottom: 14px; }
+    .ck-field label { display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 5px; }
+    .ck-field input, .ck-field textarea { width: 100%; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 0.9rem; transition: border-color 0.2s; }
+    .ck-field input:focus, .ck-field textarea:focus { border-color: #7c3aed; outline: none; }
+
+    .ck-payment-options { display: flex; flex-direction: column; gap: 10px; }
+    .ck-pay-opt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .ck-pay-opt:hover { border-color: #c4b5fd; }
+    .ck-pay-opt.selected { border-color: #7c3aed; background: #f5f3ff; }
+    .ck-pay-opt input[type="radio"] { accent-color: #7c3aed; width: 18px; height: 18px; }
+    .ck-pay-icon { font-size: 1.3rem; }
+    .ck-pay-label { font-weight: 600; font-size: 0.9rem; color: #1e293b; }
+    .ck-pay-desc { font-size: 0.78rem; color: #94a3b8; }
+
+    .ck-bank-info {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-top: 10px;
+        display: none;
+        border: 1px solid #e2e8f0;
+    }
+    .ck-bank-info.show { display: block; }
+    .ck-bank-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; }
+    .ck-bank-row .label { color: #64748b; }
+    .ck-bank-row .value { font-weight: 700; color: #1e293b; }
+
+    .ck-shipping-opt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-bottom: 8px;
+    }
+    .ck-shipping-opt:hover { border-color: #c4b5fd; }
+    .ck-shipping-opt.selected { border-color: #7c3aed; background: #f5f3ff; }
+    .ck-shipping-opt input[type="radio"] { accent-color: #7c3aed; width: 18px; height: 18px; }
+
+    .ck-summary {
+        position: sticky;
+        top: 20px;
+    }
+    .ck-summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+    }
+    .ck-summary-item:last-child { border-bottom: none; }
+    .ck-summary-total {
+        display: flex;
+        justify-content: space-between;
+        padding: 16px 0 0;
+        border-top: 2px solid #e2e8f0;
+        margin-top: 8px;
+    }
+    .ck-summary-total span:last-child { font-size: 1.4rem; font-weight: 900; color: #7c3aed; }
+    .ck-submit-btn {
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 14px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    .ck-submit-btn:hover { background: linear-gradient(135deg, #6d28d9, #5b21b6); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,58,237,0.3); }
+
+    .ck-policy-box {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-top: 12px;
+        font-size: 0.82rem;
+        color: #92400e;
+        line-height: 1.6;
+    }
+    .ck-free-ship {
+        background: #dcfce7;
+        color: #166534;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .ck-promo-wrap { display: flex; gap: 8px; }
+    .ck-promo-wrap input { flex: 1; padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 0.9rem; text-transform: uppercase; }
+    .ck-promo-wrap input:focus { border-color: #7c3aed; outline: none; }
+    .ck-promo-btn { padding: 10px 20px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; white-space: nowrap; }
+    .ck-promo-btn:hover { background: linear-gradient(135deg, #6d28d9, #5b21b6); }
+    .ck-promo-msg { font-size: 0.82rem; margin-top: 8px; padding: 6px 10px; border-radius: 6px; }
+    .ck-promo-msg.success { background: #dcfce7; color: #166534; }
+    .ck-promo-msg.error { background: #fee2e2; color: #991b1b; }
+    .ck-promo-applied { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; }
+    .ck-promo-remove { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+    .ck-promo-remove:hover { text-decoration: underline; }
+    .ck-discount-row { color: #16a34a; font-weight: 600; }
+</style>
+
+    <div class="container">
+        <form th:action="@{/checkout}" method="post" id="checkoutForm">
+        <div class="ck-page">
+            <!-- LEFT: Form -->
+            <div>
+                <!-- Shipping Info -->
+                <div class="ck-section">
+                    <h3><i class="fas fa-truck" style="color: #7c3aed;"></i> Thông tin giao hàng</h3>
+                    <div class="ck-form-row">
+                        <div class="ck-field">
+                            <label>Họ và tên *</label>
+                            <input type="text" name="fullName" required th:value="${currentUser?.fullName}">
+                        </div>
+                        <div class="ck-field">
+                            <label>Số điện thoại *</label>
+                            <input type="tel" name="phone" required th:value="${currentUser?.phoneNumber}">
+                        </div>
+                    </div>
+                    <div class="ck-field">
+                        <label>Địa chỉ *</label>
+                        <input type="text" name="address" required placeholder="Số nhà, đường" th:value="${currentUser?.addressStreet}">
+                    </div>
+                    <div class="ck-form-row-3">
+                        <div class="ck-field">
+                            <label>Phường/Xã *</label>
+                            <input type="text" name="ward" required th:value="${currentUser?.addressWard}">
+                        </div>
+                        <div class="ck-field">
+                            <label>Quận/Huyện *</label>
+                            <input type="text" name="district" required th:value="${currentUser?.addressDistrict}">
+                        </div>
+                        <div class="ck-field">
+                            <label>Tỉnh/Thành phố *</label>
+                            <input type="text" name="city" required th:value="${currentUser?.addressCity}">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Method -->
+                <div class="ck-section">
+                    <h3><i class="fas fa-shipping-fast" style="color: #7c3aed;"></i> Hình thức vận chuyển</h3>
+                    <div class="ck-shipping-opt selected" onclick="selectShipping(this, 'standard')">
+                        <input type="radio" name="shippingType" value="standard" checked>
+                        <div style="flex:1;">
+                            <div style="font-weight:700; font-size:0.9rem; color:#1e293b;">📦 Giao hàng tiêu chuẩn</div>
+                            <div style="font-size:0.78rem; color:#64748b;">Giao trong 3-5 ngày</div>
+                        </div>
+                        <div style="font-weight:700; color:#dc2626;" th:text="${shipping.compareTo(T(java.math.BigDecimal).ZERO) == 0} ? 'Miễn phí' : ${#numbers.formatDecimal(shippingFee, 0, 'COMMA', 0, 'POINT')} + 'đ'">30,000đ</div>
+                    </div>
+                    <div th:if="${paymentExpress}" class="ck-shipping-opt" onclick="selectShipping(this, 'express')">
+                        <input type="radio" name="shippingType" value="express">
+                        <div style="flex:1;">
+                            <div style="font-weight:700; font-size:0.9rem; color:#1e293b;">⚡ Giao hàng hỏa tốc</div>
+                            <div style="font-size:0.78rem; color:#64748b;">Giao trong 1-2 giờ (nội thành)</div>
+                        </div>
+                        <div style="font-weight:700; color:#dc2626;" th:text="${#numbers.formatDecimal(expressShippingFee, 0, 'COMMA', 0, 'POINT')} + 'đ'">50,000đ</div>
+                    </div>
+                    <div class="ck-free-ship">
+                        <i class="fas fa-gift"></i> Miễn phí vận chuyển cho đơn hàng từ <span th:text="${#numbers.formatDecimal(freeShipMin, 0, 'COMMA', 0, 'POINT')}">500,000</span>đ
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="ck-section">
+                    <h3><i class="fas fa-credit-card" style="color: #7c3aed;"></i> Phương thức thanh toán</h3>
+                    <div class="ck-payment-options">
+                        <div th:if="${paymentCod}" class="ck-pay-opt selected" onclick="selectPayment(this, 'COD')">
+                            <input type="radio" name="paymentMethod" value="COD" checked>
+                            <span class="ck-pay-icon">💵</span>
+                            <div>
+                                <div class="ck-pay-label">Thanh toán khi nhận hàng (COD)</div>
+                                <div class="ck-pay-desc">Thanh toán bằng tiền mặt khi nhận hàng</div>
+                            </div>
+                        </div>
+                        <div th:if="${paymentBankTransfer}" class="ck-pay-opt" onclick="selectPayment(this, 'BANK_TRANSFER')">
+                            <input type="radio" name="paymentMethod" value="BANK_TRANSFER" th:checked="${!paymentCod}">
+                            <span class="ck-pay-icon">🏦</span>
+                            <div>
+                                <div class="ck-pay-label">Chuyển khoản ngân hàng</div>
+                                <div class="ck-pay-desc">Chuyển khoản trước khi giao hàng</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Info (show when bank transfer selected) -->
+                    <div class="ck-bank-info" id="bankInfo" th:if="${paymentBankTransfer}">
+                        <div style="font-weight:700; margin-bottom: 8px; color: #1e293b; font-size: 0.9rem;">Thông tin chuyển khoản</div>
+                        <div class="ck-bank-row" th:if="${!bankName.isEmpty()}">
+                            <span class="label">Ngân hàng:</span>
+                            <span class="value" th:text="${bankName}">VCB</span>
+                        </div>
+                        <div class="ck-bank-row" th:if="${!bankAccount.isEmpty()}">
+                            <span class="label">Số tài khoản:</span>
+                            <span class="value" th:text="${bankAccount}">123456</span>
+                        </div>
+                        <div class="ck-bank-row" th:if="${!bankOwner.isEmpty()}">
+                            <span class="label">Chủ tài khoản:</span>
+                            <span class="value" th:text="${bankOwner}">Tên</span>
+                        </div>
+                        <div style="margin-top:8px; font-size:0.78rem; color:#64748b;">
+                            <i class="fas fa-info-circle"></i> Nội dung CK: <strong>Mã đơn hàng + SĐT</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes -->
+                <div class="ck-section">
+                    <h3><i class="fas fa-sticky-note" style="color: #7c3aed;"></i> Ghi chú</h3>
+                    <div class="ck-field" style="margin-bottom:0;">
+                        <textarea name="notes" rows="3" placeholder="Ghi chú đơn hàng (không bắt buộc)..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Policy -->
+                <div th:if="${!returnPolicy.isEmpty()}" class="ck-policy-box">
+                    <strong>📋 Chính sách đổi trả:</strong><br>
+                    <span th:text="${returnPolicy}">Chính sách</span>
+                </div>
+            </div>
+
+            <!-- RIGHT: Order Summary -->
+            <div>
+                <div class="ck-section ck-summary">
+                    <h3><i class="fas fa-shopping-bag" style="color: #7c3aed;"></i> Đơn hàng của bạn</h3>
+
+                    <!-- Product items -->
+                    <div th:each="item : ${cartItems}" th:if="${item.type == 'product'}" class="ck-summary-item">
+                        <div style="display:flex; align-items:center; gap:10px; flex:1;">
+                            <img th:if="${item.product.imageUrl != null}" th:src="${item.product.imageUrl}"
+                                 style="width:44px; height:44px; border-radius:8px; object-fit:cover;">
+                            <div>
+                                <div style="font-weight:600; font-size:0.85rem; color:#1e293b;" th:text="${item.product.name}">SP</div>
+                                <div style="font-size:0.78rem; color:#94a3b8;">x<span th:text="${item.quantity}">1</span></div>
+                            </div>
+                        </div>
+                        <span style="font-weight:700; color:#1e293b; white-space:nowrap;" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                    </div>
+                    <!-- Pet items -->
+                    <div th:each="item : ${cartItems}" th:if="${item.type == 'pet'}" class="ck-summary-item">
+                        <div style="display:flex; align-items:center; gap:10px; flex:1;">
+                            <img th:if="${item.pet.imageUrl != null}" th:src="${item.pet.imageUrl}"
+                                 style="width:44px; height:44px; border-radius:8px; object-fit:cover;">
+                            <div>
+                                <div style="font-weight:600; font-size:0.85rem; color:#1e293b;" th:text="${item.pet.name}">Pet</div>
+                                <div style="font-size:0.78rem; color:#94a3b8;">
+                                    <span th:if="${item.pet.listingType.name() == 'SALE'}" style="color:#7c3aed;">🐾 Mua</span>
+                                    <span th:if="${item.pet.listingType.name() == 'ADOPTION'}" style="color:#16a34a;">💚 Nhận nuôi</span>
+                                </div>
+                            </div>
+                        </div>
+                        <span style="font-weight:700; color:#1e293b; white-space:nowrap;" th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                    </div>
+
+                    <div class="ck-summary-item">
+                        <span style="color:#64748b;">Tạm tính</span>
+                        <span style="font-weight:600;" id="subtotalDisplay" th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                    </div>
+
+                    <!-- Promo Code -->
+                    <div style="padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+                        <div style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 8px;">🏷️ Mã giảm giá</div>
+                        <div id="promoInput">
+                            <div class="ck-promo-wrap">
+                                <input type="text" id="promoCodeInput" placeholder="Nhập mã giảm giá..." maxlength="30">
+                                <button type="button" class="ck-promo-btn" onclick="applyPromo()">Áp dụng</button>
+                            </div>
+                            <div id="promoMsg" class="ck-promo-msg" style="display:none;"></div>
+                        </div>
+                        <div id="promoApplied" class="ck-promo-applied" style="display:none;">
+                            <div>
+                                <span style="font-weight: 700; color: #16a34a;"><i class="fas fa-check-circle"></i> <span id="promoCodeDisplay"></span></span>
+                                <div id="promoDescDisplay" style="font-size: 0.78rem; color: #64748b; margin-top: 2px;"></div>
+                            </div>
+                            <button type="button" class="ck-promo-remove" onclick="removePromo()">✕ Xóa</button>
+                        </div>
+                        <input type="hidden" name="promoCode" id="promoCodeHidden" value="">
+                    </div>
+
+                    <!-- Discount row -->
+                    <div class="ck-summary-item ck-discount-row" id="discountRow" style="display:none;">
+                        <span>Giảm giá</span>
+                        <span id="discountDisplay">-0đ</span>
+                    </div>
+                    <div class="ck-summary-item">
+                        <span style="color:#64748b;">Phí vận chuyển</span>
+                        <span th:if="${shipping.compareTo(T(java.math.BigDecimal).ZERO) == 0}" style="font-weight:700; color:#16a34a;">Miễn phí</span>
+                        <span th:if="${shipping.compareTo(T(java.math.BigDecimal).ZERO) > 0}" style="font-weight:600;"
+                              th:text="${#numbers.formatDecimal(shipping, 0, 'COMMA', 0, 'POINT')} + 'đ'">30,000đ</span>
+                    </div>
+
+                    <div class="ck-summary-total">
+                        <span style="font-weight:700; font-size:1.1rem; color:#1e293b;">Tổng cộng</span>
+                        <span id="totalDisplay" th:text="${#numbers.formatDecimal(total, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                    </div>
+
+                    <button type="submit" class="ck-submit-btn">
+                        <i class="fas fa-lock"></i> Đặt hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+        </form>
+    </div>
+
+    <script>
+        var originalTotal = [[${total}]];
+        var currentDiscount = 0;
+
+        function selectPayment(el, value) {
+            document.querySelectorAll('.ck-pay-opt').forEach(function(o) { o.classList.remove('selected'); });
+            el.classList.add('selected');
+            el.querySelector('input[type=radio]').checked = true;
+            var bankInfo = document.getElementById('bankInfo');
+            if (bankInfo) {
+                bankInfo.classList.toggle('show', value === 'BANK_TRANSFER');
+            }
+        }
+        function selectShipping(el, value) {
+            document.querySelectorAll('.ck-shipping-opt').forEach(function(o) { o.classList.remove('selected'); });
+            el.classList.add('selected');
+            el.querySelector('input[type=radio]').checked = true;
+        }
+
+        function formatVND(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + 'đ';
+        }
+
+        function applyPromo() {
+            var code = document.getElementById('promoCodeInput').value.trim();
+            if (!code) return;
+            var msg = document.getElementById('promoMsg');
+            fetch('/checkout/apply-promo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    currentDiscount = data.discount;
+                    document.getElementById('promoInput').style.display = 'none';
+                    document.getElementById('promoApplied').style.display = 'flex';
+                    document.getElementById('promoCodeDisplay').textContent = code.toUpperCase();
+                    document.getElementById('promoDescDisplay').textContent = data.description || '';
+                    document.getElementById('promoCodeHidden').value = code.toUpperCase();
+                    document.getElementById('discountRow').style.display = 'flex';
+                    document.getElementById('discountDisplay').textContent = '-' + formatVND(Math.round(currentDiscount));
+                    var newTotal = originalTotal - currentDiscount;
+                    if (newTotal < 0) newTotal = 0;
+                    document.getElementById('totalDisplay').textContent = formatVND(Math.round(newTotal));
+                    msg.style.display = 'none';
+                } else {
+                    msg.style.display = 'block';
+                    msg.className = 'ck-promo-msg error';
+                    msg.textContent = data.message;
+                }
+            });
+        }
+
+        function removePromo() {
+            fetch('/checkout/remove-promo', { method: 'POST' })
+            .then(function() {
+                currentDiscount = 0;
+                document.getElementById('promoInput').style.display = 'block';
+                document.getElementById('promoApplied').style.display = 'none';
+                document.getElementById('promoCodeHidden').value = '';
+                document.getElementById('promoCodeInput').value = '';
+                document.getElementById('promoMsg').style.display = 'none';
+                document.getElementById('discountRow').style.display = 'none';
+                document.getElementById('totalDisplay').textContent = formatVND(Math.round(originalTotal));
+            });
+        }
+
+        document.getElementById('promoCodeInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); applyPromo(); }
+        });
+    </script>
+</main>
+</body>
+</html>

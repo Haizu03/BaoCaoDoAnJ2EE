@@ -1,0 +1,130 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Chi tiết lịch hẹn</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <p style="color: #9ca3af; font-size: 0.8rem; margin: 0 0 2px;"><a th:href="@{/admin/appointments}" style="color: #7c3aed; text-decoration: none;">Lịch hẹn</a> / Chi tiết</p>
+                    <h1 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <span th:text="'Lịch hẹn #' + ${appointment.appointmentCode}">APT-001</span>
+                        <span class="apt-badge"
+                              th:classappend="${appointment.status.name() == 'COMPLETED'} ? 'apt-badge-green' : (${appointment.status.name() == 'CANCELLED'} ? 'apt-badge-red' : (${appointment.status.name() == 'IN_PROGRESS'} ? 'apt-badge-orange' : (${appointment.status.name() == 'CONFIRMED'} ? 'apt-badge-blue' : 'apt-badge-yellow')))"
+                              th:text="${appointment.status.name() == 'PENDING'} ? 'Chờ xử lý' : (${appointment.status.name() == 'CONFIRMED'} ? 'Đã xác nhận' : (${appointment.status.name() == 'IN_PROGRESS'} ? 'Đang thực hiện' : (${appointment.status.name() == 'COMPLETED'} ? 'Hoàn thành' : 'Đã hủy')))">Status</span>
+                    </h1>
+                </div>
+                <a th:href="@{/admin/appointments}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <!-- Status Update -->
+            <div class="admin-card" style="margin-bottom: 16px;">
+                <div class="admin-card-title"><i class="fas fa-sync-alt" style="color: #7c3aed; margin-right: 6px;"></i>Cập nhật trạng thái lịch hẹn</div>
+                <form th:action="@{/admin/appointments/{id}/status(id=${appointment.id})}" method="post" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
+                        <label style="font-size: 0.82rem;">Trạng thái mới</label>
+                        <select name="status" class="form-control">
+                            <option value="PENDING" th:selected="${appointment.status.name() == 'PENDING'}">Chờ xử lý</option>
+                            <option value="CONFIRMED" th:selected="${appointment.status.name() == 'CONFIRMED'}">Đã xác nhận</option>
+                            <option value="IN_PROGRESS" th:selected="${appointment.status.name() == 'IN_PROGRESS'}">Đang thực hiện</option>
+                            <option value="COMPLETED" th:selected="${appointment.status.name() == 'COMPLETED'}">Hoàn thành</option>
+                            <option value="CANCELLED" th:selected="${appointment.status.name() == 'CANCELLED'}">Hủy lịch</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Cập nhật</button>
+                </form>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 320px; gap: 16px;">
+                <!-- Left: Appointment Info + Services -->
+                <div>
+                    <div class="admin-card" style="margin-bottom: 16px;">
+                        <div class="admin-card-title"><i class="fas fa-calendar-check" style="color: #7c3aed; margin-right: 6px;"></i>Thông tin lịch hẹn</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Mã lịch hẹn</p>
+                                <p style="font-weight: 600; color: #7c3aed; margin: 0;" th:text="${appointment.appointmentCode}">APT</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Ngày hẹn</p>
+                                <p style="font-weight: 600; margin: 0;" th:text="${#temporals.format(appointment.appointmentDate, 'dd/MM/yyyy')}">01/01/2024</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Giờ bắt đầu</p>
+                                <p style="font-weight: 600; margin: 0;" th:text="${appointment.startTime}">10:00</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Tổng tiền</p>
+                                <p style="font-weight: 700; color: #7c3aed; font-size: 1.1rem; margin: 0;" th:text="${appointment.totalAmount != null ? #numbers.formatDecimal(appointment.totalAmount, 0, 'COMMA', 0, 'POINT') + 'đ' : '0đ'}">0đ</p>
+                            </div>
+                        </div>
+                        <div th:if="${appointment.notes != null}" style="background: #fdf4ff; border-radius: 8px; padding: 10px; font-size: 0.88rem; color: #7c3aed;">
+                            <i class="fas fa-sticky-note" style="margin-right: 6px;"></i><span th:text="${appointment.notes}">Ghi chú</span>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <div class="admin-card-title"><i class="fas fa-concierge-bell" style="color: #7c3aed; margin-right: 6px;"></i>Dịch vụ đã đặt</div>
+                        <table class="admin-table" style="width: 100%;">
+                            <thead><tr><th>Tên dịch vụ</th><th>Thời gian</th><th>Giá</th></tr></thead>
+                            <tbody>
+                                <tr th:each="as : ${appointment.services}">
+                                    <td style="font-weight: 500;" th:text="${as.serviceName}">Dịch vụ</td>
+                                    <td th:text="${as.duration != null ? as.duration + ' phút' : 'N/A'}">30 phút</td>
+                                    <td style="font-weight: 600; color: #7c3aed;" th:text="${as.price != null ? #numbers.formatDecimal(as.price, 0, 'COMMA', 0, 'POINT') + 'đ' : '0đ'}">0đ</td>
+                                </tr>
+                                <tr th:if="${appointment.services == null or appointment.services.empty}">
+                                    <td colspan="3" style="text-align: center; color: #9ca3af;">Không có dịch vụ</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Customer + Staff + Pet -->
+                <div>
+                    <div class="admin-card" style="margin-bottom: 12px;">
+                        <div class="admin-card-title-row">
+                            <span><i class="fas fa-user" style="color: #7c3aed; margin-right: 6px;"></i>Khách hàng</span>
+                            <a th:href="@{/admin/users/{id}(id=${appointment.customer.id})}" class="admin-link-gray">Xem hồ sơ &rarr;</a>
+                        </div>
+                        <div style="font-size: 0.9rem;">
+                            <p style="margin: 0 0 6px;"><strong th:text="${appointment.customer.fullName}">Tên</strong></p>
+                            <p style="margin: 0 0 4px; color: #6b7280;"><i class="fas fa-envelope fa-fw"></i> <span th:text="${appointment.customer.email}">email</span></p>
+                            <p style="margin: 0; color: #6b7280;"><i class="fas fa-phone fa-fw"></i> <span th:text="${appointment.customer.phoneNumber ?: 'N/A'}">0123</span></p>
+                        </div>
+                    </div>
+
+                    <div th:if="${appointment.staff != null}" class="admin-card" style="margin-bottom: 12px;">
+                        <div class="admin-card-title"><i class="fas fa-user-tie" style="color: #7c3aed; margin-right: 6px;"></i>Nhân viên phụ trách</div>
+                        <div style="font-size: 0.9rem;">
+                            <p style="margin: 0 0 4px;"><strong th:text="${appointment.staff.fullName}">Nhân viên</strong></p>
+                            <p style="margin: 0; color: #6b7280;" th:text="${appointment.staff.staffCode}">NV-001</p>
+                        </div>
+                    </div>
+                    <div th:unless="${appointment.staff != null}" class="admin-card" style="margin-bottom: 12px; border: 1px dashed #e9d5ff;">
+                        <div style="text-align: center; color: #9ca3af; font-size: 0.88rem; padding: 8px 0;">
+                            <i class="fas fa-user-slash" style="display: block; font-size: 1.5rem; margin-bottom: 6px; color: #d1d5db;"></i>
+                            Chưa phân công nhân viên
+                        </div>
+                    </div>
+
+                    <div th:if="${appointment.pet != null}" class="admin-card">
+                        <div class="admin-card-title"><i class="fas fa-paw" style="color: #7c3aed; margin-right: 6px;"></i>Thú cưng</div>
+                        <div style="font-size: 0.9rem;">
+                            <p style="margin: 0 0 4px;"><strong th:text="${appointment.pet.name}">Tên pet</strong></p>
+                            <p style="margin: 0 0 4px; color: #6b7280;" th:text="${appointment.pet.type}">Chó</p>
+                            <p style="margin: 0; color: #6b7280;" th:text="${appointment.pet.breed}">Poodle</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

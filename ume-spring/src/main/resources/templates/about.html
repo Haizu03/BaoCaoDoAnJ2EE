@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Giới thiệu</title></head>
+<body>
+<main layout:fragment="content">
+    <section class="hero" style="padding: 60px 0;">
+        <div class="container">
+            <h1>Về UME Pet Salon</h1>
+            <p>Nơi thú cưng được yêu thương và chăm sóc tận tâm</p>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="container" style="max-width: 800px;">
+            <h2>Câu chuyện của chúng tôi</h2>
+            <p>UME Pet Salon được thành lập với sứ mệnh mang đến dịch vụ chăm sóc thú cưng chất lượng cao nhất.
+               Chúng tôi hiểu rằng thú cưng không chỉ là vật nuôi mà còn là thành viên trong gia đình bạn.</p>
+
+            <h2 class="mt-3">Dịch vụ của chúng tôi</h2>
+            <div class="grid grid-2 mt-2">
+                <div class="card" style="padding: 24px; text-align: center;">
+                    <i class="fas fa-bath" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px;"></i>
+                    <h3>Tắm & Grooming</h3>
+                    <p class="text-gray">Dịch vụ tắm, cắt tỉa lông chuyên nghiệp</p>
+                </div>
+                <div class="card" style="padding: 24px; text-align: center;">
+                    <i class="fas fa-heartbeat" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px;"></i>
+                    <h3>Chăm sóc sức khỏe</h3>
+                    <p class="text-gray">Kiểm tra sức khỏe định kỳ cho thú cưng</p>
+                </div>
+                <div class="card" style="padding: 24px; text-align: center;">
+                    <i class="fas fa-hotel" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px;"></i>
+                    <h3>Khách sạn thú cưng</h3>
+                    <p class="text-gray">Dịch vụ trông giữ thú cưng an toàn</p>
+                </div>
+                <div class="card" style="padding: 24px; text-align: center;">
+                    <i class="fas fa-shopping-bag" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 12px;"></i>
+                    <h3>Phụ kiện & Thức ăn</h3>
+                    <p class="text-gray">Đa dạng sản phẩm cho thú cưng</p>
+                </div>
+            </div>
+
+            <h2 class="mt-3">Cam kết của chúng tôi</h2>
+            <ul style="margin-top: 12px; padding-left: 20px; line-height: 2;">
+                <li style="list-style: disc;">Đội ngũ nhân viên được đào tạo chuyên nghiệp</li>
+                <li style="list-style: disc;">Sử dụng sản phẩm an toàn, chất lượng cao</li>
+                <li style="list-style: disc;">Không gian sạch sẽ, thoáng mát</li>
+                <li style="list-style: disc;">Giá cả hợp lý, minh bạch</li>
+                <li style="list-style: disc;">Bảo hành dịch vụ</li>
+            </ul>
+        </div>
+    </section>
+</main>
+</body>
+</html>

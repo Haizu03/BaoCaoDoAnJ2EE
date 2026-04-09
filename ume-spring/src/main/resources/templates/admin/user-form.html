@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Thêm/Sửa tài khoản nhân viên</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1 style="margin: 0 0 4px;" th:text="${staffUser.id != null} ? 'Sửa tài khoản nhân viên' : 'Thêm tài khoản nhân viên'">Thêm tài khoản nhân viên</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">
+                        <span th:if="${staffUser.id == null}">Tạo tài khoản mới cho nhân viên</span>
+                        <span th:unless="${staffUser.id == null}" th:text="'Chỉnh sửa: ' + ${staffUser.fullName}"></span>
+                    </p>
+                </div>
+                <a th:href="@{/admin/users}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+
+            <!-- Flash messages -->
+            <div th:if="${success}" class="alert alert-success" style="background: #d4edda; color: #155724; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #c3e6cb;">
+                <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid #f5c6cb;">
+                <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+            </div>
+
+            <div class="admin-card" style="max-width: 700px;">
+                <div class="admin-card-title-row" style="margin-bottom: 20px;">
+                    <span><i class="fas fa-user-plus" style="color: #667eea; margin-right: 8px;"></i>Thông tin tài khoản</span>
+                </div>
+                <form th:action="${staffUser.id != null} ? @{/admin/users/edit/{id}(id=${staffUser.id})} : @{/admin/users/add-staff}"
+                      method="post">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label style="font-weight: 600; font-size: 0.88rem; color: #333; margin-bottom: 6px; display: block;">
+                            Họ tên <span style="color: #e53e3e;">*</span>
+                        </label>
+                        <input type="text" name="fullName" class="form-control" th:value="${staffUser.fullName}"
+                               placeholder="Nhập họ tên nhân viên" required
+                               style="padding: 10px 14px; border-radius: 8px; border: 1px solid #d1d5db; width: 100%;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label style="font-weight: 600; font-size: 0.88rem; color: #333; margin-bottom: 6px; display: block;">
+                            Email <span style="color: #e53e3e;">*</span>
+                        </label>
+                        <input type="email" name="email" class="form-control" th:value="${staffUser.email}"
+                               placeholder="Nhập email đăng nhập" required
+                               style="padding: 10px 14px; border-radius: 8px; border: 1px solid #d1d5db; width: 100%;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label style="font-weight: 600; font-size: 0.88rem; color: #333; margin-bottom: 6px; display: block;">
+                            Số điện thoại
+                        </label>
+                        <input type="text" name="phoneNumber" class="form-control" th:value="${staffUser.phoneNumber}"
+                               placeholder="Nhập số điện thoại"
+                               style="padding: 10px 14px; border-radius: 8px; border: 1px solid #d1d5db; width: 100%;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label style="font-weight: 600; font-size: 0.88rem; color: #333; margin-bottom: 6px; display: block;">
+                            Mật khẩu <span th:if="${staffUser.id == null}" style="color: #e53e3e;">*</span>
+                        </label>
+                        <input type="password" name="password" class="form-control"
+                               placeholder="Nhập mật khẩu" th:required="${staffUser.id == null}"
+                               style="padding: 10px 14px; border-radius: 8px; border: 1px solid #d1d5db; width: 100%;">
+                        <small th:if="${staffUser.id != null}" style="color: #6b7280; font-size: 0.78rem; margin-top: 4px; display: block;">
+                            Để trống nếu không muốn thay đổi mật khẩu
+                        </small>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; padding-top: 16px; border-top: 1px solid #eee;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">
+                            <i class="fas fa-save"></i>
+                            <span th:text="${staffUser.id != null} ? 'Cập nhật' : 'Thêm nhân viên'">Thêm nhân viên</span>
+                        </button>
+                        <a th:href="@{/admin/users}" class="btn btn-outline" style="flex: 0 0 auto;">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

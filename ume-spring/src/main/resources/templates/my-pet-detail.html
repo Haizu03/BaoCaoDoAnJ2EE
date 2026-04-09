@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title th:text="'Thú cưng - ' + ${pet.name}">Chi tiết thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+
+<style>
+    .mpd-container { max-width: 900px; margin: 0 auto; padding: 32px 16px 48px; }
+    .mpd-back { display: inline-flex; align-items: center; gap: 6px; color: #7c3aed; font-weight: 600; font-size: 0.9rem; text-decoration: none; margin-bottom: 20px; }
+    .mpd-back:hover { text-decoration: underline; }
+
+    .mpd-header { display: flex; gap: 24px; margin-bottom: 32px; align-items: flex-start; }
+    .mpd-img { width: 280px; height: 280px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 20px rgba(0,0,0,0.1); flex-shrink: 0; }
+    .mpd-img-placeholder { width: 280px; height: 280px; border-radius: 16px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    @media (max-width: 768px) { .mpd-header { flex-direction: column; } .mpd-img, .mpd-img-placeholder { width: 100%; height: 240px; } }
+
+    .mpd-title { font-size: 1.8rem; font-weight: 800; color: #1e293b; margin: 0 0 8px; }
+    .mpd-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    .mpd-badge { padding: 4px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+    .mpd-badge-sale { background: #dbeafe; color: #1d4ed8; }
+    .mpd-badge-adopt { background: #d1fae5; color: #065f46; }
+    .mpd-badge-none { background: #f3f4f6; color: #6b7280; }
+    .mpd-badge-pending { background: #fef3c7; color: #92400e; }
+    .mpd-badge-approved { background: #d1fae5; color: #065f46; }
+    .mpd-badge-rejected { background: #fee2e2; color: #991b1b; }
+
+    .mpd-feedback { margin-top: 12px; padding: 12px 16px; background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 8px; font-size: 0.88rem; color: #991b1b; }
+    .mpd-feedback strong { display: block; margin-bottom: 4px; }
+
+    .mpd-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .mpd-spec { padding: 14px 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .mpd-spec-label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px; }
+    .mpd-spec-value { font-size: 0.92rem; font-weight: 700; color: #1e293b; }
+
+    .mpd-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .mpd-section h3 { font-size: 1.05rem; font-weight: 700; color: #1e293b; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 2px solid #f1f5f9; }
+
+    .mpd-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .mpd-form-grid { grid-template-columns: 1fr; } }
+    .mpd-form-group { display: flex; flex-direction: column; gap: 4px; }
+    .mpd-form-group.full { grid-column: 1 / -1; }
+    .mpd-form-group label { font-size: 0.82rem; font-weight: 600; color: #475569; }
+    .mpd-form-group input, .mpd-form-group select, .mpd-form-group textarea {
+        padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 0.9rem; transition: border-color 0.2s;
+    }
+    .mpd-form-group input:focus, .mpd-form-group select:focus, .mpd-form-group textarea:focus {
+        border-color: #7c3aed; outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+    }
+    .mpd-form-group textarea { resize: vertical; min-height: 80px; }
+
+    .mpd-listing-box { padding: 16px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 8px; }
+
+    .mpd-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+    .mpd-btn-save { padding: 12px 32px; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; }
+    .mpd-btn-save:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,58,237,0.3); }
+
+    .mpd-price-row { margin-top: 12px; }
+</style>
+
+    <div class="mpd-container">
+        <a th:href="@{/my-pets}" class="mpd-back"><i class="fas fa-arrow-left"></i> Quay lại danh sách</a>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}" style="margin-bottom: 16px;"></div>
+
+        <!-- Header: Image + Basic Info -->
+        <div class="mpd-header">
+            <img th:if="${pet.imageUrl != null}" th:src="${pet.imageUrl}" th:alt="${pet.name}" class="mpd-img">
+            <div th:if="${pet.imageUrl == null}" class="mpd-img-placeholder">
+                <i class="fas fa-paw" style="font-size: 4rem; color: #d1d5db;"></i>
+            </div>
+            <div style="flex: 1;">
+                <h1 class="mpd-title" th:text="${pet.name}">Tên thú cưng</h1>
+                <div class="mpd-meta">
+                    <span th:if="${pet.breed != null}" style="color: #64748b; font-size: 0.95rem;" th:text="${pet.breed}">Giống</span>
+                    <span th:if="${pet.age != null}" style="color: #64748b; font-size: 0.95rem;">
+                        · <span th:text="${pet.age}">1</span> <span th:text="${pet.ageUnit ?: 'tháng'}">tháng</span>
+                    </span>
+                </div>
+                <div class="mpd-meta">
+                    <!-- Listing Type Badge -->
+                    <span class="mpd-badge mpd-badge-sale" th:if="${pet.listingType.name() == 'SALE'}"><i class="fas fa-tag"></i> Đang bán</span>
+                    <span class="mpd-badge mpd-badge-adopt" th:if="${pet.listingType.name() == 'ADOPTION'}"><i class="fas fa-heart"></i> Nhận nuôi</span>
+                    <span class="mpd-badge mpd-badge-none" th:if="${pet.listingType.name() == 'NONE'}">Không đăng</span>
+                    <!-- Listing Status Badge -->
+                    <span th:if="${pet.listingType.name() != 'NONE' and pet.listingStatus != null}">
+                        <span class="mpd-badge mpd-badge-pending" th:if="${pet.listingStatus.name() == 'PENDING'}"><i class="fas fa-clock"></i> Chờ duyệt</span>
+                        <span class="mpd-badge mpd-badge-approved" th:if="${pet.listingStatus.name() == 'APPROVED'}"><i class="fas fa-check-circle"></i> Đã duyệt</span>
+                        <span class="mpd-badge mpd-badge-rejected" th:if="${pet.listingStatus.name() == 'REJECTED'}"><i class="fas fa-times-circle"></i> Bị từ chối</span>
+                    </span>
+                </div>
+                <!-- Price -->
+                <div th:if="${pet.listingPrice != null}" style="margin-top: 8px;">
+                    <span style="font-size: 1.4rem; font-weight: 900; color: #dc2626;" th:text="${pet.formattedPrice} + 'đ'">0đ</span>
+                </div>
+                <!-- Admin Feedback -->
+                <div th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'REJECTED' and pet.adminFeedback != null}" class="mpd-feedback">
+                    <strong><i class="fas fa-comment-alt"></i> Phản hồi từ Admin:</strong>
+                    <span th:text="${pet.adminFeedback}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Specs -->
+        <div class="mpd-specs">
+            <div class="mpd-spec" th:if="${pet.type != null}">
+                <div class="mpd-spec-label">Loài</div>
+                <div class="mpd-spec-value" th:text="${pet.type}">Chó</div>
+            </div>
+            <div class="mpd-spec" th:if="${pet.breed != null}">
+                <div class="mpd-spec-label">Giống</div>
+                <div class="mpd-spec-value" th:text="${pet.breed}">Corgi</div>
+            </div>
+            <div class="mpd-spec" th:if="${pet.age != null}">
+                <div class="mpd-spec-label">Tuổi</div>
+                <div class="mpd-spec-value"><span th:text="${pet.age}">1</span> <span th:text="${pet.ageUnit ?: 'tháng'}">tháng</span></div>
+            </div>
+            <div class="mpd-spec" th:if="${pet.gender != null}">
+                <div class="mpd-spec-label">Giới tính</div>
+                <div class="mpd-spec-value" th:text="${pet.gender}">Đực</div>
+            </div>
+            <div class="mpd-spec" th:if="${pet.color != null}">
+                <div class="mpd-spec-label">Màu sắc</div>
+                <div class="mpd-spec-value" th:text="${pet.color}">Trắng</div>
+            </div>
+            <div class="mpd-spec" th:if="${pet.weight != null}">
+                <div class="mpd-spec-label">Cân nặng</div>
+                <div class="mpd-spec-value"><span th:text="${pet.weight}">3</span> <span th:text="${pet.weightUnit ?: 'kg'}">kg</span></div>
+            </div>
+            <div class="mpd-spec">
+                <div class="mpd-spec-label">Tiêm phòng</div>
+                <div class="mpd-spec-value">
+                    <span th:if="${pet.vaccinated}" style="color: #16a34a;">✅ Đã tiêm</span>
+                    <span th:unless="${pet.vaccinated}" style="color: #dc2626;">❌ Chưa tiêm</span>
+                </div>
+            </div>
+            <div class="mpd-spec">
+                <div class="mpd-spec-label">Triệt sản</div>
+                <div class="mpd-spec-value">
+                    <span th:if="${pet.neutered}" style="color: #16a34a;">✅ Đã triệt sản</span>
+                    <span th:unless="${pet.neutered}" style="color: #9ca3af;">Chưa</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div th:if="${pet.description != null}" class="mpd-section">
+            <h3>📝 Mô tả</h3>
+            <p style="color: #475569; line-height: 1.7; margin: 0;" th:text="${pet.description}"></p>
+        </div>
+
+        <!-- QR Code -->
+        <div th:if="${pet.qrCode != null}" class="mpd-section" style="text-align: center;">
+            <h3>📱 Mã QR thú cưng</h3>
+            <img th:src="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=' + ${pet.qrCode}" alt="QR Code" width="150" height="150" style="border-radius: 10px;">
+            <p style="font-family: monospace; font-weight: 700; color: #7c3aed; margin-top: 8px;" th:text="${pet.qrCode}">PET-XXXXXXXX</p>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="mpd-section">
+            <h3>✏️ Chỉnh sửa thông tin</h3>
+            <form th:action="@{/my-pets/{id}/edit(id=${pet.id})}" method="post" enctype="multipart/form-data">
+                <div class="mpd-form-grid">
+                    <div class="mpd-form-group">
+                        <label>Tên thú cưng *</label>
+                        <input type="text" name="name" th:value="${pet.name}" required>
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Loài</label>
+                        <input type="text" name="type" th:value="${pet.type}" placeholder="Chó, Mèo...">
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Giống</label>
+                        <input type="text" name="breed" th:value="${pet.breed}" placeholder="Corgi, Poodle...">
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Tuổi</label>
+                        <input type="number" name="age" th:value="${pet.age}" min="0">
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Đơn vị tuổi</label>
+                        <select name="ageUnit">
+                            <option value="tháng" th:selected="${pet.ageUnit == 'tháng' or pet.ageUnit == 'months'}">Tháng</option>
+                            <option value="năm" th:selected="${pet.ageUnit == 'năm' or pet.ageUnit == 'years'}">Năm</option>
+                        </select>
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Giới tính</label>
+                        <select name="gender">
+                            <option value="">-- Chọn --</option>
+                            <option value="Đực" th:selected="${pet.gender == 'Đực'}">Đực</option>
+                            <option value="Cái" th:selected="${pet.gender == 'Cái'}">Cái</option>
+                        </select>
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Cân nặng (kg)</label>
+                        <input type="number" name="weight" th:value="${pet.weight}" step="0.1" min="0">
+                    </div>
+                    <div class="mpd-form-group">
+                        <label>Màu sắc</label>
+                        <input type="text" name="color" th:value="${pet.color}" placeholder="Trắng, Nâu...">
+                    </div>
+                    <div class="mpd-form-group full">
+                        <label>Mô tả</label>
+                        <textarea name="description" rows="3" th:text="${pet.description}" placeholder="Mô tả về thú cưng của bạn..."></textarea>
+                    </div>
+                    <div class="mpd-form-group full">
+                        <label>Ảnh mới (để trống nếu không thay đổi)</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                </div>
+
+                <!-- Listing Section -->
+                <div class="mpd-listing-box">
+                    <h4 style="margin: 0 0 12px; font-size: 0.95rem; color: #1e293b;">🏷️ Đăng bán / Nhận nuôi</h4>
+                    <div class="mpd-form-grid">
+                        <div class="mpd-form-group">
+                            <label>Loại đăng</label>
+                            <select name="listingType" id="listingTypeSelect" onchange="toggleListingFields()">
+                                <option value="NONE" th:selected="${pet.listingType.name() == 'NONE'}">Không đăng</option>
+                                <option value="SALE" th:selected="${pet.listingType.name() == 'SALE'}">Đăng bán</option>
+                                <option value="ADOPTION" th:selected="${pet.listingType.name() == 'ADOPTION'}">Cho nhận nuôi</option>
+                            </select>
+                        </div>
+                        <div class="mpd-form-group" id="priceGroup">
+                            <label>Giá bán (VNĐ)</label>
+                            <input type="number" name="listingPrice" th:value="${pet.listingPrice}" min="0" step="1000" placeholder="0">
+                        </div>
+                        <div class="mpd-form-group full" id="listingDescGroup">
+                            <label>Mô tả đăng bán / nhận nuôi</label>
+                            <textarea name="listingDescription" rows="2" th:text="${pet.listingDescription}" placeholder="Lý do đăng bán, tình trạng..."></textarea>
+                        </div>
+                    </div>
+                    <p id="listingNote" style="margin: 10px 0 0; font-size: 0.82rem; color: #6b7280;">
+                        <i class="fas fa-info-circle"></i> Khi thay đổi loại đăng, yêu cầu sẽ được gửi đến admin duyệt lại.
+                    </p>
+                </div>
+
+                <div class="mpd-actions">
+                    <a th:href="@{/my-pets}" class="btn btn-outline">Hủy</a>
+                    <button type="submit" class="mpd-btn-save"><i class="fas fa-save"></i> Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function toggleListingFields() {
+            var type = document.getElementById('listingTypeSelect').value;
+            var priceGroup = document.getElementById('priceGroup');
+            var listingDescGroup = document.getElementById('listingDescGroup');
+            var listingNote = document.getElementById('listingNote');
+            if (type === 'NONE') {
+                priceGroup.style.display = 'none';
+                listingDescGroup.style.display = 'none';
+                listingNote.style.display = 'none';
+            } else {
+                priceGroup.style.display = type === 'SALE' ? 'flex' : 'none';
+                listingDescGroup.style.display = 'flex';
+                listingNote.style.display = 'block';
+            }
+        }
+        toggleListingFields();
+    </script>
+</main>
+</body>
+</html>

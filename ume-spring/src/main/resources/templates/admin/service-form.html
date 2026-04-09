@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title th:text="${service.id != null} ? 'Sửa dịch vụ' : 'Thêm dịch vụ'">Dịch vụ</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <p style="color: #9ca3af; font-size: 0.8rem; margin: 0 0 2px;"><a th:href="@{/admin/services}" style="color: #7c3aed; text-decoration: none;">Dịch vụ</a> / <span th:text="${service.id != null} ? 'Sửa dịch vụ' : 'Thêm mới'">Form</span></p>
+                    <h1 style="margin: 0;" th:text="${service.id != null} ? 'Sửa dịch vụ' : 'Thêm dịch vụ mới'">Thêm dịch vụ</h1>
+                </div>
+                <a th:href="@{/admin/services}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <div class="admin-card">
+                <form th:action="${service.id != null} ? @{/admin/services/{id}/edit(id=${service.id})} : @{/admin/services/add}"
+                      method="post" enctype="multipart/form-data">
+
+                    <div class="form-group">
+                        <label>Tên dịch vụ <span style="color: #dc2626;">*</span></label>
+                        <input type="text" name="name" class="form-control" th:value="${service.name}" required placeholder="VD: Tắm gội cơ bản, Cắt tỉa lông...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mô tả dịch vụ</label>
+                        <textarea name="description" class="form-control" rows="4" th:text="${service.description}" placeholder="Mô tả chi tiết về dịch vụ..."></textarea>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label>Giá dịch vụ (VNĐ) <span style="color: #dc2626;">*</span></label>
+                            <input type="number" name="price" class="form-control" th:value="${service.price}" required min="0" step="1000" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Thời gian thực hiện (phút) <span style="color: #dc2626;">*</span></label>
+                            <input type="number" name="durationMinutes" class="form-control" th:value="${service.durationMinutes}" required min="1" placeholder="30">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Danh mục dịch vụ</label>
+                        <select name="categoryId" class="form-control">
+                            <option value="">-- Chọn danh mục --</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                    th:selected="${service.category != null and service.category.id == cat.id}">Cat</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hình ảnh dịch vụ</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <div th:if="${service.imageUrl != null}" style="margin-top: 8px;">
+                            <img th:src="${service.imageUrl}" style="max-width: 200px; border-radius: 8px; border: 2px solid #e9d5ff;">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 24px; margin-bottom: 20px; padding: 16px; background: #faf8ff; border-radius: 8px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                            <input type="hidden" name="_featured" value="on"/>
+                            <input type="checkbox" name="featured" th:checked="${service.featured}">
+                            <i class="fas fa-star" style="color: #f59e0b;"></i> Dịch vụ nổi bật
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                            <input type="hidden" name="_active" value="on"/>
+                            <input type="checkbox" name="active" th:checked="${service.id == null ? true : service.active}">
+                            <i class="fas fa-eye" style="color: #7c3aed;"></i> Hiển thị dịch vụ
+                        </label>
+                    </div>
+
+                    <div style="display: flex; gap: 12px;">
+                        <button type="submit" class="btn btn-primary">
+                            <i th:classappend="${service.id != null} ? 'fa-save' : 'fa-plus'" class="fas"></i>
+                            <span th:text="${service.id != null} ? ' Cập nhật dịch vụ' : ' Thêm dịch vụ'">Thêm</span>
+                        </button>
+                        <a th:href="@{/admin/services}" class="btn btn-outline">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

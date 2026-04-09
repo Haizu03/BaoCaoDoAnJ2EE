@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Thú cưng của tôi</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section">
+        <div class="container">
+            <div class="flex-between mb-3">
+                <h2>Thú cưng của tôi</h2>
+                <a th:href="@{/my-pets/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm thú cưng</a>
+            </div>
+
+            <div class="grid grid-4" th:if="${!pets.isEmpty()}">
+                <a th:href="@{/my-pets/{id}(id=${pet.id})}" class="card" th:each="pet : ${pets}" style="text-decoration: none; color: inherit; display: block; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                    <img th:src="${pet.imageUrl != null ? pet.imageUrl : '/images/no-image.png'}"
+                         th:alt="${pet.name}" class="card-img">
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="${pet.name}">Tên thú cưng</h3>
+                        <div class="card-meta">
+                            <span th:if="${pet.breed != null}" th:text="${pet.breed}">Giống</span>
+                            <span th:if="${pet.age != null}"><span th:text="${pet.age}">1</span> <span th:text="${pet.ageUnit ?: 'tuổi'}">tuổi</span></span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="badge badge-confirmed" th:if="${pet.listingType.name() == 'SALE'}">Đang bán</span>
+                            <span class="badge badge-completed" th:if="${pet.listingType.name() == 'ADOPTION'}">Nhận nuôi</span>
+                            <span class="badge" th:if="${pet.listingType.name() == 'NONE'}" style="background: var(--gray-light);">Không đăng</span>
+                        </div>
+                        <div th:if="${pet.listingType.name() != 'NONE'}" class="mt-1">
+                            <span th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'PENDING'}" class="badge" style="background: #fbbf24; color: #92400e;">
+                                <i class="fas fa-clock"></i> Chờ duyệt
+                            </span>
+                            <span th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'APPROVED'}" class="badge" style="background: #34d399; color: #065f46;">
+                                <i class="fas fa-check-circle"></i> Đã duyệt
+                            </span>
+                            <span th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'REJECTED'}" class="badge" style="background: #f87171; color: #991b1b;">
+                                <i class="fas fa-times-circle"></i> Bị từ chối
+                            </span>
+                        </div>
+                        <div th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'REJECTED' and pet.adminFeedback != null}"
+                             style="margin-top: 8px; padding: 8px 12px; background: #fef2f2; border-left: 3px solid #ef4444; border-radius: 4px; font-size: 0.85rem; color: #991b1b;">
+                            <strong>Phản hồi từ Admin:</strong> <span th:text="${pet.adminFeedback}"></span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="text-center" th:if="${pets.isEmpty()}">
+                <p class="text-gray" style="font-size: 1.1rem; margin-bottom: 20px;">Bạn chưa thêm thú cưng nào.</p>
+                <a th:href="@{/my-pets/add}" class="btn btn-primary">Thêm thú cưng đầu tiên</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

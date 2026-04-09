@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Chi tiết đơn hàng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section">
+        <div class="container" style="max-width: 800px;">
+            <div class="flex-between mb-3">
+                <h2 th:text="'Đơn hàng #' + ${order.orderCode}">ORD-001</h2>
+                <a th:href="@{/my-orders}" class="btn btn-outline btn-sm">&laquo; Quay lại</a>
+            </div>
+
+            <div class="card" style="padding: 24px; margin-bottom: 20px;">
+                <div class="flex-between mb-2">
+                    <div>
+                        <span class="badge" th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
+                              th:text="${order.status.name()}">PENDING</span>
+                        <span class="badge" th:classappend="'badge-' + ${order.paymentStatus.name().toLowerCase()}"
+                              th:text="${order.paymentStatus.name()}" style="margin-left: 4px;">UNPAID</span>
+                    </div>
+                    <span class="text-gray" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                </div>
+
+                <h3 class="mb-1">Sản phẩm</h3>
+                <table>
+                    <thead>
+                        <tr><th>Sản phẩm</th><th>Giá</th><th>SL</th><th>Tạm tính</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${order.items}">
+                            <td style="display: flex; align-items: center; gap: 12px;">
+                                <img th:if="${item.productImage != null}" th:src="${item.productImage}"
+                                     style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                <span th:text="${item.productName}">Sản phẩm</span>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                            <td th:text="${item.quantity}">1</td>
+                            <td th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-2">
+                <div class="card" style="padding: 24px;">
+                    <h3 class="mb-1">Giao hàng</h3>
+                    <p><strong>Người nhận:</strong> <span th:text="${order.shippingFullName}">Tên</span></p>
+                    <p><strong>SĐT:</strong> <span th:text="${order.shippingPhone}">0123...</span></p>
+                    <p><strong>Địa chỉ:</strong>
+                        <span th:text="${order.shippingAddress}">123 ABC</span>,
+                        <span th:text="${order.shippingWard}">Phường</span>,
+                        <span th:text="${order.shippingDistrict}">Quận</span>,
+                        <span th:text="${order.shippingCity}">Thành phố</span>
+                    </p>
+                    <p th:if="${order.notes != null}"><strong>Ghi chú:</strong> <span th:text="${order.notes}">Ghi chú</span></p>
+                </div>
+                <div class="card" style="padding: 24px;">
+                    <h3 class="mb-1">Thanh toán</h3>
+                    <p><strong>Phương thức:</strong> <span th:text="${order.paymentMethod ?: 'COD'}">COD</span></p>
+                    <p><strong>Tạm tính:</strong> <span th:text="${#numbers.formatDecimal(order.subtotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span></p>
+                    <p><strong>Phí vận chuyển:</strong> <span th:text="${#numbers.formatDecimal(order.shippingFee, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span></p>
+                    <p th:if="${order.discount != null and order.discount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                        <strong>Giảm giá:</strong> -<span th:text="${#numbers.formatDecimal(order.discount, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                    </p>
+                    <hr>
+                    <p style="font-size: 1.2rem; font-weight: 700; color: var(--primary);">
+                        <strong>Tổng cộng:</strong> <span th:text="${order.formattedTotal}">0đ</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

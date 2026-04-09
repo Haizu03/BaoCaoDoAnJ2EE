@@ -1,0 +1,264 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head>
+    <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<main layout:fragment="content">
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+
+    <!-- Main content -->
+    <div class="admin-content">
+
+        <!-- Top shortcuts bar -->
+        <div class="admin-shortcuts">
+            <a th:href="@{/admin/users}" class="shortcut-btn shortcut-purple">
+                <i class="fas fa-users"></i>
+                <span>Khách hàng</span>
+            </a>
+            <a th:href="@{/admin/services}" class="shortcut-btn shortcut-red">
+                <i class="fas fa-cut"></i>
+                <span>Dịch vụ</span>
+            </a>
+            <a th:href="@{/admin/categories}" class="shortcut-btn shortcut-yellow">
+                <i class="fas fa-folder"></i>
+                <span>Danh mục</span>
+            </a>
+            <a th:href="@{/admin/brands}" class="shortcut-btn shortcut-orange">
+                <i class="fas fa-tag"></i>
+                <span>Thương hiệu</span>
+            </a>
+            <a th:href="@{/admin/promotions}" class="shortcut-btn shortcut-pink">
+                <i class="fas fa-gift"></i>
+                <span>Khuyến mãi</span>
+            </a>
+            <a th:href="@{/admin/settings}" class="shortcut-btn shortcut-gray">
+                <i class="fas fa-cog"></i>
+                <span>Cài đặt</span>
+            </a>
+        </div>
+
+        <!-- Charts row -->
+        <div class="admin-row-2-1" style="margin-bottom: 24px;">
+            <!-- Revenue line chart -->
+            <div class="admin-card">
+                <div class="admin-card-title">
+                    <i class="fas fa-chart-line" style="color:#7c3aed;"></i> Doanh thu 7 ngày
+                </div>
+                <canvas id="revenueChart" height="120"></canvas>
+            </div>
+            <!-- Order status donut -->
+            <div class="admin-card">
+                <div class="admin-card-title">
+                    <span style="color:#ef4444; font-size:0.8rem;">●</span> Trạng thái đơn
+                </div>
+                <div style="display:flex; justify-content:center; margin-bottom:8px;">
+                    <canvas id="orderStatusChart" width="180" height="160"></canvas>
+                </div>
+                <div class="order-status-legend">
+                    <span class="osl-item"><span style="background:#f59e0b;"></span> Chờ xử lý</span>
+                    <span class="osl-item"><span style="background:#3b82f6;"></span> Đã xác nhận</span>
+                    <span class="osl-item"><span style="background:#8b5cf6;"></span> Đang xử lý</span>
+                    <span class="osl-item"><span style="background:#06b6d4;"></span> Đang giao</span>
+                    <span class="osl-item"><span style="background:#22c55e;"></span> Hoàn thành</span>
+                    <span class="osl-item"><span style="background:#ef4444;"></span> Đã hủy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="admin-stat-row" style="margin-bottom: 24px;">
+            <div class="dash-stat-card dash-stat-purple">
+                <div class="dash-stat-icon"><i class="fas fa-users"></i></div>
+                <div class="dash-stat-body">
+                    <div class="dash-stat-label">Tổng khách hàng</div>
+                    <div class="dash-stat-value" th:text="${totalCustomers}">0</div>
+                    <div class="dash-stat-sub">
+                        <span style="color:#22c55e;">+<span th:text="${monthlyAppointments}">0</span></span> tháng này
+                    </div>
+                </div>
+            </div>
+            <div class="dash-stat-card dash-stat-dark">
+                <div class="dash-stat-icon"><i class="fas fa-box"></i></div>
+                <div class="dash-stat-body">
+                    <div class="dash-stat-label">Sản phẩm</div>
+                    <div class="dash-stat-value" th:text="${totalProducts}">0</div>
+                </div>
+            </div>
+            <div class="dash-stat-card dash-stat-green">
+                <div class="dash-stat-icon"><i class="fas fa-cut"></i></div>
+                <div class="dash-stat-body">
+                    <div class="dash-stat-label">Dịch vụ</div>
+                    <div class="dash-stat-value" th:text="${totalServices}">0</div>
+                    <div class="dash-stat-sub">
+                        <span th:text="${monthlyAppointments}">0</span> lịch tháng này
+                    </div>
+                </div>
+            </div>
+            <div class="dash-stat-card dash-stat-yellow">
+                <div class="dash-stat-icon"><i class="fas fa-id-card"></i></div>
+                <div class="dash-stat-body">
+                    <div class="dash-stat-label">Nhân viên</div>
+                    <div class="dash-stat-value" th:text="${activeStaff}">0</div>
+                    <div class="dash-stat-sub">đang hoạt động</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom tables row -->
+        <div class="admin-row-equal">
+            <!-- Today's appointments -->
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span><i class="fas fa-calendar-check" style="color:#7c3aed;"></i> Lịch hẹn hôm nay
+                        <span class="admin-badge-purple" th:text="${todayAppointments.size()}">0</span>
+                    </span>
+                    <a th:href="@{/admin/appointments}" class="admin-link-gray">Xem tất cả →</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Giờ</th>
+                                <th>Khách hàng</th>
+                                <th>Dịch vụ</th>
+                                <th>TT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="apt : ${todayAppointments}">
+                                <td style="color:#7c3aed; font-weight:600;"
+                                    th:text="${apt.startTime}">09:00</td>
+                                <td th:text="${apt.customer != null ? apt.customer.fullName : 'N/A'}">Khách hàng</td>
+                                <td>
+                                    <div th:each="svc : ${apt.services}" th:text="${svc.serviceName}"></div>
+                                    <span th:if="${apt.staff != null}" style="font-size:0.78rem; color:var(--gray);"
+                                          th:text="${apt.staff.fullName}">Nhân viên</span>
+                                </td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${apt.status.name() == 'CANCELLED'} ? 'apt-badge-red' :
+                                                          (${apt.status.name() == 'PENDING'} ? 'apt-badge-yellow' :
+                                                          (${apt.status.name() == 'COMPLETED'} ? 'apt-badge-green' : 'apt-badge-blue'))"
+                                          th:text="${apt.status.name() == 'CANCELLED'} ? 'Hủy' :
+                                                   (${apt.status.name() == 'PENDING'} ? 'Chờ' :
+                                                   (${apt.status.name() == 'CONFIRMED'} ? 'Xác nhận' :
+                                                   (${apt.status.name() == 'COMPLETED'} ? 'Xong' : apt.status.name())))">Chờ</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(todayAppointments)}">
+                                <td colspan="4" class="text-center text-gray" style="padding:20px;">Không có lịch hôm nay</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent orders -->
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span><i class="fas fa-shopping-bag" style="color:#7c3aed;"></i> Đơn hàng gần đây</span>
+                    <a th:href="@{/admin/orders}" class="admin-link-gray">Xem tất cả →</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách</th>
+                                <th>Tổng</th>
+                                <th>TT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${recentOrders}">
+                                <td>
+                                    <div style="font-weight:600; font-size:0.85rem;" th:text="${order.orderCode}">ORD-001</div>
+                                    <div style="font-size:0.75rem; color:var(--gray);"
+                                         th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/24</div>
+                                </td>
+                                <td th:text="${order.customer != null ? order.customer.fullName : 'N/A'}">Khách hàng</td>
+                                <td style="font-weight:600;" th:text="${order.formattedTotal} + 'đ'">0đ</td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${order.status.name() == 'COMPLETED'} ? 'apt-badge-orange' :
+                                                          (${order.status.name() == 'CANCELLED'} ? 'apt-badge-red' :
+                                                          (${order.status.name() == 'PENDING'} ? 'apt-badge-yellow' : 'apt-badge-blue'))"
+                                          th:text="${order.status.name() == 'COMPLETED'} ? 'Delivered' :
+                                                   (${order.status.name() == 'CANCELLED'} ? 'Cancelled' :
+                                                   (${order.status.name() == 'PENDING'} ? 'Pending' :
+                                                   (${order.status.name() == 'CONFIRMED'} ? 'Confirmed' :
+                                                   (${order.status.name() == 'SHIPPING'} ? 'Shipping' : order.status.name()))))">Delivered</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                <td colspan="4" class="text-center text-gray" style="padding:20px;">Chưa có đơn hàng</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end admin-content -->
+</div><!-- end admin-layout -->
+
+<script th:inline="javascript">
+    // Revenue Chart (mock 7-day data)
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const days = ['T4','T5','T6','T7','CN','T2','T3'];
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: days,
+            datasets: [{
+                label: 'Doanh thu',
+                data: [0, 0, 0, 0, 0, 0, 0],
+                borderColor: '#7c3aed',
+                backgroundColor: 'rgba(124,58,237,0.08)',
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#7c3aed',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: true, position: 'top' } },
+            scales: { y: { beginAtZero: true, ticks: { callback: v => v } } }
+        }
+    });
+
+    // Order Status Donut
+    const ctx2 = document.getElementById('orderStatusChart').getContext('2d');
+    const ordPending = [[${ordPending}]];
+    const ordConfirmed = [[${ordConfirmed}]];
+    const ordProcessing = [[${ordProcessing}]];
+    const ordShipping = [[${ordShipping}]];
+    const ordCompleted = [[${ordCompleted}]];
+    const ordCancelled = [[${ordCancelled}]];
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['Chờ xử lý','Đã xác nhận','Đang xử lý','Đang giao','Hoàn thành','Đã hủy'],
+            datasets: [{
+                data: [ordPending, ordConfirmed, ordProcessing, ordShipping, ordCompleted, ordCancelled],
+                backgroundColor: ['#f59e0b','#3b82f6','#8b5cf6','#06b6d4','#22c55e','#ef4444'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: false,
+            plugins: { legend: { display: false } },
+            cutout: '65%'
+        }
+    });
+</script>
+</main>
+</body>
+</html>

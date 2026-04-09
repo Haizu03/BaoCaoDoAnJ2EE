@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Chi tiết thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;" th:text="${pet.name}">Tên thú cưng</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Chi tiết thông tin thú cưng</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <a th:href="@{/admin/pets/edit/{id}(id=${pet.id})}" class="btn btn-primary"><i class="fas fa-edit"></i> Sửa</a>
+                    <a th:href="@{/admin/pets}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Quay lại</a>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 300px 1fr; gap: 20px;">
+                <div class="admin-card" style="text-align: center; padding: 24px;">
+                    <img th:if="${pet.imageUrl != null}" th:src="@{'/' + ${pet.imageUrl}}" alt="" style="width: 100%; max-width: 260px; border-radius: 12px; object-fit: cover;">
+                    <div th:unless="${pet.imageUrl != null}" style="width: 200px; height: 200px; margin: 0 auto; background: #fef3c7; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-paw" style="font-size: 4rem; color: #d97706;"></i>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <span class="apt-badge" th:classappend="${pet.listingType.name() == 'SALE'} ? 'apt-badge-blue' : (${pet.listingType.name() == 'ADOPTION'} ? 'apt-badge-green' : 'apt-badge-gray')"
+                              th:text="${pet.listingType.name() == 'SALE'} ? 'Đang bán' : (${pet.listingType.name() == 'ADOPTION'} ? 'Cho nhận nuôi' : 'Không đăng')"></span>
+                        <span th:if="${pet.isActive}" class="apt-badge apt-badge-green" style="margin-left: 4px;">Hiển thị</span>
+                        <span th:unless="${pet.isActive}" class="apt-badge apt-badge-red" style="margin-left: 4px;">Ẩn</span>
+                    </div>
+                    <!-- Listing Status -->
+                    <div th:if="${pet.listingType.name() != 'NONE'}" style="margin-top: 12px;">
+                        <span th:if="${pet.listingStatus.name() == 'PENDING'}" class="apt-badge" style="background: #fbbf24; color: #92400e; font-size: 0.85rem; padding: 4px 12px;">
+                            <i class="fas fa-clock"></i> Chờ duyệt
+                        </span>
+                        <span th:if="${pet.listingStatus.name() == 'APPROVED'}" class="apt-badge apt-badge-green" style="font-size: 0.85rem; padding: 4px 12px;">
+                            <i class="fas fa-check-circle"></i> Đã duyệt
+                        </span>
+                        <span th:if="${pet.listingStatus.name() == 'REJECTED'}" class="apt-badge apt-badge-red" style="font-size: 0.85rem; padding: 4px 12px;">
+                            <i class="fas fa-times-circle"></i> Bị từ chối
+                        </span>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-title-row"><span>Thông tin chi tiết</span></div>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; width: 160px; color: #6b7280;">Loại</td>
+                            <td style="padding: 10px 0;" th:text="${pet.type ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Giống</td>
+                            <td style="padding: 10px 0;" th:text="${pet.breed ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Tuổi</td>
+                            <td style="padding: 10px 0;" th:text="${pet.age != null} ? ${pet.age} + ' ' + (${pet.ageUnit ?: 'tháng'}) : '-'"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Cân nặng</td>
+                            <td style="padding: 10px 0;" th:text="${pet.weight != null} ? ${pet.weight} + ' ' + (${pet.weightUnit ?: 'kg'}) : '-'"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Giới tính</td>
+                            <td style="padding: 10px 0;" th:text="${pet.gender ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Màu sắc</td>
+                            <td style="padding: 10px 0;" th:text="${pet.color ?: '-'}"></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Tiêm phòng</td>
+                            <td style="padding: 10px 0;">
+                                <span th:if="${pet.vaccinated}" style="color: #16a34a;"><i class="fas fa-check-circle"></i> Đã tiêm</span>
+                                <span th:unless="${pet.vaccinated}" style="color: #dc2626;"><i class="fas fa-times-circle"></i> Chưa tiêm</span>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Triệt sản</td>
+                            <td style="padding: 10px 0;">
+                                <span th:if="${pet.neutered}" style="color: #16a34a;"><i class="fas fa-check-circle"></i> Đã triệt sản</span>
+                                <span th:unless="${pet.neutered}" style="color: #9ca3af;">Chưa</span>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Chủ sở hữu</td>
+                            <td style="padding: 10px 0;" th:text="${pet.owner != null} ? ${pet.owner.fullName} : 'Không có'"></td>
+                        </tr>
+                        <tr th:if="${pet.listingPrice != null}" style="border-bottom: 1px solid #f3f4f6;">
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Giá</td>
+                            <td style="padding: 10px 0; font-weight: 700; color: #dc2626;" th:text="${pet.formattedPrice} + 'đ'"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 0; font-weight: 600; color: #6b7280;">Lượt xem</td>
+                            <td style="padding: 10px 0;" th:text="${pet.viewCount}">0</td>
+                        </tr>
+                    </table>
+
+                    <div th:if="${pet.description != null and !pet.description.isEmpty()}" style="margin-top: 16px;">
+                        <h3 style="font-size: 0.95rem; margin-bottom: 8px;">Mô tả</h3>
+                        <p style="color: #374151; line-height: 1.6;" th:text="${pet.description}"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listing Description -->
+            <div th:if="${pet.listingDescription != null and !pet.listingDescription.isEmpty()}" class="admin-card" style="margin-top: 20px;">
+                <div class="admin-card-title-row"><span>Mô tả đăng bán/nhận nuôi</span></div>
+                <p style="color: #374151; line-height: 1.6;" th:text="${pet.listingDescription}"></p>
+            </div>
+
+            <!-- Admin Approval Section -->
+            <div th:if="${pet.listingType.name() != 'NONE'}" class="admin-card" style="margin-top: 20px;">
+                <div class="admin-card-title-row"><span>Duyệt đăng bán / Nhận nuôi</span></div>
+
+                <div th:if="${success}" class="alert alert-success" th:text="${success}" style="margin-bottom: 16px;"></div>
+
+                <!-- Current status info -->
+                <div style="margin-bottom: 16px; padding: 12px; border-radius: 8px;"
+                     th:styleappend="${pet.listingStatus.name() == 'PENDING'} ? 'background: #fffbeb; border: 1px solid #fbbf24;' : (${pet.listingStatus.name() == 'APPROVED'} ? 'background: #ecfdf5; border: 1px solid #34d399;' : (${pet.listingStatus.name() == 'REJECTED'} ? 'background: #fef2f2; border: 1px solid #f87171;' : 'background: #f9fafb; border: 1px solid #e5e7eb;'))">
+                    <strong>Trạng thái hiện tại:</strong>
+                    <span th:if="${pet.listingStatus.name() == 'PENDING'}" style="color: #92400e;">Chờ duyệt</span>
+                    <span th:if="${pet.listingStatus.name() == 'APPROVED'}" style="color: #065f46;">Đã duyệt</span>
+                    <span th:if="${pet.listingStatus.name() == 'REJECTED'}" style="color: #991b1b;">Bị từ chối</span>
+                    <span th:if="${pet.listingStatus.name() == 'NONE'}" style="color: #6b7280;">Chưa yêu cầu</span>
+                    <div th:if="${pet.adminFeedback != null and !pet.adminFeedback.isEmpty()}" style="margin-top: 8px; font-size: 0.9rem;">
+                        <strong>Phản hồi trước đó:</strong> <span th:text="${pet.adminFeedback}"></span>
+                    </div>
+                </div>
+
+                <!-- Approve/Reject actions for PENDING -->
+                <div th:if="${pet.listingStatus.name() == 'PENDING'}" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start;">
+                    <!-- Approve -->
+                    <form th:action="@{/admin/pets/{id}/approve(id=${pet.id})}" method="post">
+                        <button type="submit" class="btn btn-primary" style="background: #16a34a; border-color: #16a34a;">
+                            <i class="fas fa-check"></i> Duyệt đăng bán
+                        </button>
+                    </form>
+
+                    <!-- Reject with feedback -->
+                    <form th:action="@{/admin/pets/{id}/reject(id=${pet.id})}" method="post"
+                          style="flex: 1; min-width: 300px; display: flex; gap: 8px; align-items: flex-start;">
+                        <textarea name="adminFeedback" rows="2" placeholder="Lý do từ chối (tùy chọn)..."
+                                  style="flex: 1; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical; font-size: 0.9rem;"></textarea>
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Từ chối thú cưng này?')">
+                            <i class="fas fa-times"></i> Từ chối
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Re-approve/reject for already processed -->
+                <div th:if="${pet.listingStatus.name() == 'APPROVED' or pet.listingStatus.name() == 'REJECTED'}"
+                     style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start;">
+                    <form th:if="${pet.listingStatus.name() == 'REJECTED'}"
+                          th:action="@{/admin/pets/{id}/approve(id=${pet.id})}" method="post">
+                        <button type="submit" class="btn btn-primary" style="background: #16a34a; border-color: #16a34a;">
+                            <i class="fas fa-check"></i> Duyệt lại
+                        </button>
+                    </form>
+                    <form th:if="${pet.listingStatus.name() == 'APPROVED'}"
+                          th:action="@{/admin/pets/{id}/reject(id=${pet.id})}" method="post"
+                          style="flex: 1; min-width: 300px; display: flex; gap: 8px; align-items: flex-start;">
+                        <textarea name="adminFeedback" rows="2" placeholder="Lý do từ chối..."
+                                  style="flex: 1; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical; font-size: 0.9rem;"></textarea>
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Từ chối thú cưng này?')">
+                            <i class="fas fa-times"></i> Từ chối
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

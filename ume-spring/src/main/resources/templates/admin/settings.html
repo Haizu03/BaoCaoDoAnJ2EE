@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Cài đặt</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Cài đặt liên hệ</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Cấu hình thông tin cửa hàng hiển thị trên website</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="admin-card">
+                <form th:action="@{/admin/settings}" method="post">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label><i class="fas fa-store"></i> Tên cửa hàng</label>
+                            <input type="text" name="shop_name" class="form-control" th:value="${shopName}" placeholder="UME Pet Salon">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-phone"></i> Số điện thoại</label>
+                            <input type="text" name="shop_phone" class="form-control" th:value="${shopPhone}" placeholder="0123 456 789">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email liên hệ</label>
+                            <input type="email" name="shop_email" class="form-control" th:value="${shopEmail}" placeholder="contact@umepetsalon.com">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-clock"></i> Giờ làm việc</label>
+                            <input type="text" name="shop_working_hours" class="form-control" th:value="${shopWorkingHours}" placeholder="8:00 - 21:00 (Thứ 2 - CN)">
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label><i class="fas fa-map-marker-alt"></i> Địa chỉ</label>
+                            <input type="text" name="shop_address" class="form-control" th:value="${shopAddress}" placeholder="123 Đường ABC, Quận XYZ, TP.HCM">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fab fa-facebook"></i> Facebook</label>
+                            <input type="url" name="shop_facebook" class="form-control" th:value="${shopFacebook}" placeholder="https://facebook.com/umepetsalon">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-comment-dots"></i> Zalo</label>
+                            <input type="text" name="shop_zalo" class="form-control" th:value="${shopZalo}" placeholder="Số Zalo hoặc link Zalo OA">
+                        </div>
+                    </div>
+
+                    <!-- Payment & Shipping Section -->
+                    <div style="margin-top: 28px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: #374151;">
+                            <i class="fas fa-credit-card" style="color: #7c3aed;"></i> Thanh toán & Vận chuyển
+                        </h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div class="form-group" style="grid-column: span 2;">
+                                <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;">
+                                        <input type="checkbox" name="payment_cod" value="true" th:checked="${paymentCod == 'true'}">
+                                        <i class="fas fa-truck" style="color: #16a34a;"></i> Thanh toán khi nhận hàng (COD)
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;">
+                                        <input type="checkbox" name="payment_bank_transfer" value="true" th:checked="${paymentBankTransfer == 'true'}">
+                                        <i class="fas fa-university" style="color: #2563eb;"></i> Chuyển khoản ngân hàng
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 6px; font-weight: 500;">
+                                        <input type="checkbox" name="payment_express" value="true" th:checked="${paymentExpress == 'true'}">
+                                        <i class="fas fa-bolt" style="color: #ea580c;"></i> Giao hàng hỏa tốc
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-university"></i> Tên ngân hàng</label>
+                                <input type="text" name="bank_name" class="form-control" th:value="${bankName}" placeholder="VD: Vietcombank, MB Bank...">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-hashtag"></i> Số tài khoản</label>
+                                <input type="text" name="bank_account" class="form-control" th:value="${bankAccount}" placeholder="Số tài khoản ngân hàng">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-user"></i> Chủ tài khoản</label>
+                                <input type="text" name="bank_owner" class="form-control" th:value="${bankOwner}" placeholder="Tên chủ tài khoản">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-shipping-fast"></i> Phí vận chuyển (VNĐ)</label>
+                                <input type="number" name="shipping_fee" class="form-control" th:value="${shippingFee}" placeholder="30000">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-gift"></i> Miễn phí ship từ (VNĐ)</label>
+                                <input type="number" name="free_ship_min" class="form-control" th:value="${freeShipMin}" placeholder="500000">
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-bolt"></i> Phí giao hỏa tốc (VNĐ)</label>
+                                <input type="number" name="express_shipping_fee" class="form-control" th:value="${expressShippingFee}" placeholder="50000">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Policies Section -->
+                    <div style="margin-top: 28px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+                        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 16px; color: #374151;">
+                            <i class="fas fa-file-contract" style="color: #7c3aed;"></i> Chính sách
+                        </h3>
+                        <div class="form-group">
+                            <label><i class="fas fa-undo"></i> Chính sách đổi trả</label>
+                            <textarea name="return_policy" class="form-control" rows="4" th:text="${returnPolicy}" placeholder="Nhập chính sách đổi trả hàng..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-shield-alt"></i> Chính sách bảo hành</label>
+                            <textarea name="warranty_policy" class="form-control" rows="4" th:text="${warrantyPolicy}" placeholder="Nhập chính sách bảo hành..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user-shield"></i> Chính sách bảo mật</label>
+                            <textarea name="privacy_policy" class="form-control" rows="4" th:text="${privacyPolicy}" placeholder="Nhập chính sách bảo mật thông tin khách hàng..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-gavel"></i> Điều khoản dịch vụ</label>
+                            <textarea name="terms_of_service" class="form-control" rows="4" th:text="${termsOfService}" placeholder="Nhập điều khoản sử dụng dịch vụ..."></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Lưu cài đặt</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Current settings table -->
+            <div class="admin-card" style="margin-top: 20px;">
+                <div class="admin-card-title-row"><span><i class="fas fa-database"></i> Tất cả cài đặt trong hệ thống</span></div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Key</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${settings}">
+                                <td style="font-weight: 600; font-family: monospace; color: #7c3aed;" th:text="${s.key}"></td>
+                                <td th:text="${s.value}" style="color: #374151; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(settings)}">
+                                <td colspan="2" style="text-align: center; padding: 20px; color: #9ca3af;">Chưa có cài đặt nào</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Đơn hàng của tôi</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section">
+        <div class="container">
+            <h2 class="mb-3">Đơn hàng của tôi</h2>
+
+            <div th:if="${!orders.isEmpty()}">
+                <div class="card" th:each="order : ${orders}" style="padding: 20px; margin-bottom: 16px;">
+                    <div class="flex-between mb-1">
+                        <div>
+                            <strong th:text="'Đơn hàng #' + ${order.orderCode}">ORD-001</strong>
+                            <span class="text-gray" style="margin-left: 12px;"
+                                  th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                        </div>
+                        <div>
+                            <span class="badge" th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
+                                  th:text="${order.status.name() == 'PENDING' ? 'Chờ xử lý' : (order.status.name() == 'CONFIRMED' ? 'Xác nhận' : (order.status.name() == 'PROCESSING' ? 'Đang xử lý' : (order.status.name() == 'SHIPPING' ? 'Đang giao' : (order.status.name() == 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy'))))}">PENDING</span>
+                            <span class="badge" th:classappend="'badge-' + ${order.paymentStatus.name().toLowerCase()}"
+                                  th:text="${order.paymentStatus.name() == 'PAID' ? 'Đã thanh toán' : (order.paymentStatus.name() == 'REFUNDED' ? 'Hoàn tiền' : 'Chưa thanh toán')}" style="margin-left: 4px;">UNPAID</span>
+                        </div>
+                    </div>
+                    <div class="text-gray mb-1" style="font-size: 0.9rem;">
+                        <span th:text="${order.items.size()}">0</span> sản phẩm |
+                        Thanh toán: <span th:text="${order.paymentMethod == 'BANK_TRANSFER' ? 'Chuyển khoản' : (order.paymentMethod == 'COD' ? 'Thanh toán khi nhận hàng' : (order.paymentMethod ?: 'COD'))}">COD</span>
+                    </div>
+                    <div class="flex-between">
+                        <span class="card-price" th:text="${order.formattedTotal}">0đ</span>
+                        <div style="display: flex; gap: 8px;">
+                            <a th:href="@{/my-orders/{id}(id=${order.id})}" class="btn btn-outline btn-sm">Chi tiết</a>
+                            <form th:if="${order.status.name() == 'PENDING'}" th:action="@{/my-orders/{id}/cancel(id=${order.id})}" method="post"
+                                  onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Hủy đơn</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center" th:if="${orders.isEmpty()}">
+                <p class="text-gray" style="font-size: 1.1rem; margin-bottom: 20px;">Bạn chưa có đơn hàng nào.</p>
+                <a th:href="@{/products}" class="btn btn-primary">Mua sắm ngay</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

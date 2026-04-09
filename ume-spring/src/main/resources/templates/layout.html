@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title layout:title-pattern="$CONTENT_TITLE - UME Pet Salon">UME Pet Salon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a th:href="@{/}" class="navbar-logo">
+                <span class="paw-icon"><i class="fas fa-paw"></i></span>
+                <span>PetCare</span>
+            </a>
+            <div class="navbar-menu">
+                <a th:href="@{/}" th:classappend="${requestURI == '/' or requestURI == '/home'} ? 'active'">Trang chủ</a>
+                <a th:href="@{/services}" th:classappend="${requestURI != null and requestURI.startsWith('/services')} ? 'active'">Dịch vụ thú cưng</a>
+                <a th:href="@{/products}" th:classappend="${requestURI != null and requestURI.startsWith('/products')} ? 'active'">Sản phẩm</a>
+                <a th:href="@{/pets}" th:classappend="${requestURI != null and requestURI.startsWith('/pets')} ? 'active'">Thú cưng</a>
+                <a th:href="@{/booking}" th:classappend="${requestURI != null and requestURI.startsWith('/booking')} ? 'active'">Đặt lịch</a>
+                <a th:href="@{/contact}" th:classappend="${requestURI == '/contact'} ? 'active'">Liên hệ</a>
+                <a th:href="@{/ai-recognition}" class="ai-link"><i class="fas fa-star" style="font-size:0.8rem;"></i> AI Nhận diện</a>
+            </div>
+            <div class="navbar-right">
+                <a th:href="@{/cart}" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="badge" th:if="${session.cart != null and !session.cart.isEmpty()}"
+                          th:text="${session.cart.size()}"></span>
+                </a>
+                <div sec:authorize="isAuthenticated()" class="user-dropdown" id="userDropdown">
+                    <button class="user-dropdown-btn" onclick="toggleUserDropdown(event)" type="button">
+                        <span class="user-avatar" th:if="${currentUser?.avatarUrl == null}"
+                              th:text="${currentUser?.fullName != null ? currentUser.fullName.substring(0,1).toUpperCase() : 'U'}">A</span>
+                        <img th:if="${currentUser?.avatarUrl != null}"
+                             th:src="${currentUser.avatarUrl}"
+                             style="width:28px;height:28px;border-radius:50%;object-fit:cover;"
+                             alt="avatar">
+                        <span th:text="${currentUser?.fullName ?: 'Tài khoản'}">Admin UME</span>
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+                    </button>
+                    <div class="user-dropdown-menu">
+                        <a th:href="@{/profile}">
+                            <span class="menu-icon">👤</span> Hồ sơ cá nhân
+                        </a>
+                        <a th:href="@{/my-orders}">
+                            <span class="menu-icon">🛍️</span> Đơn hàng của tôi
+                        </a>
+                        <a th:href="@{/my-appointments}">
+                            <span class="menu-icon">📅</span> Lịch hẹn của tôi
+                        </a>
+                        <a th:href="@{/my-pets}">
+                            <span class="menu-icon">🐾</span> Thú cưng của tôi
+                        </a>
+                        <div th:if="${currentUser != null and (currentUser.role.name() == 'ADMIN' or currentUser.role.name() == 'STAFF')}">
+                            <div class="user-dropdown-divider"></div>
+                            <a th:href="@{/admin/dashboard}">
+                                <span class="menu-icon">⚙️</span> Trang quản trị
+                            </a>
+                        </div>
+                        <div class="user-dropdown-divider"></div>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="logout-item">
+                                <span class="menu-icon">🚪</span> Đăng xuất
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}" class="btn-login">Đăng nhập</a>
+                    <a th:href="@{/register}" class="btn-register">Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container" style="margin-top: 16px;" th:if="${success != null or error != null}">
+        <div class="alert alert-success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    </div>
+
+    <!-- Content -->
+    <main layout:fragment="content"></main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4><i class="fas fa-paw"></i> PetCare</h4>
+                    <p>Nơi chăm sóc thú cưng yêu thương của bạn. Với đội ngũ bác sĩ thú y và nhân viên chuyên nghiệp, chúng tôi cam kết mang đến dịch vụ chăm sóc tốt nhất cho boss của bạn.</p>
+                </div>
+                <div>
+                    <h4>Liên kết</h4>
+                    <ul>
+                        <li><a th:href="@{/}">Trang chủ</a></li>
+                        <li><a th:href="@{/about}">Giới thiệu</a></li>
+                        <li><a th:href="@{/services}">Dịch vụ</a></li>
+                        <li><a th:href="@{/products}">Sản phẩm</a></li>
+                        <li><a th:href="@{/contact}">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Dịch vụ</h4>
+                    <ul>
+                        <li><a href="#">Spa thú cưng</a></li>
+                        <li><a href="#">Cắt tỉa lông</a></li>
+                        <li><a href="#">Tắm gội &amp; Vệ sinh</a></li>
+                        <li><a href="#">Khách sạn thú cưng</a></li>
+                        <li><a href="#">Khám sức khỏe</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Liên hệ</h4>
+                    <p><i class="fas fa-map-marker-alt"></i> TP. Hồ Chí Minh</p>
+                    <p><i class="fas fa-phone"></i> 0384731104</p>
+                    <p><i class="fas fa-envelope"></i> bezubts@gmail.com</p>
+                    <p><i class="fas fa-clock"></i> 8:00 - 20:00</p>
+                    <div style="display:flex;gap:12px;margin-top:12px;">
+                        <a href="#" style="color:#adb5bd;font-size:1.2rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color:#adb5bd;font-size:1.2rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" style="color:#adb5bd;font-size:1.2rem;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Thú cưng. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function toggleUserDropdown(e) {
+            e.stopPropagation();
+            document.getElementById('userDropdown').classList.toggle('open');
+        }
+        document.addEventListener('click', function() {
+            var d = document.getElementById('userDropdown');
+            if (d) d.classList.remove('open');
+        });
+    </script>
+
+    <!-- AI Chatbox -->
+    <div id="ai-chatbox" class="chatbox-container">
+        <div class="chatbox-toggle" onclick="toggleChatbox()">
+            <i class="fas fa-robot chatbox-icon-open"></i>
+            <i class="fas fa-times chatbox-icon-close" style="display:none;"></i>
+        </div>
+        <div class="chatbox-window" style="display:none;">
+            <div class="chatbox-header">
+                <div class="chatbox-header-info">
+                    <div class="chatbox-avatar"><i class="fas fa-robot"></i></div>
+                    <div>
+                        <div class="chatbox-title">PetCare AI</div>
+                        <div class="chatbox-subtitle">Trợ lý thú cưng thông minh</div>
+                    </div>
+                </div>
+                <button class="chatbox-close" onclick="toggleChatbox()"><i class="fas fa-minus"></i></button>
+            </div>
+            <div class="chatbox-messages" id="chatMessages">
+                <div class="chat-msg bot">
+                    <div class="chat-msg-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="chat-msg-bubble">Xin chào! 🐾 Tôi là trợ lý AI của PetCare. Tôi có thể giúp bạn về sản phẩm, dịch vụ chăm sóc thú cưng, đặt lịch hẹn hoặc tư vấn nuôi thú cưng. Bạn cần hỗ trợ gì?</div>
+                </div>
+            </div>
+            <div class="chatbox-input">
+                <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." onkeypress="if(event.key==='Enter')sendChat()">
+                <button onclick="sendChat()" id="chatSendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+        var chatHistory = [];
+        var isOpen = false;
+        var isSending = false;
+
+        window.toggleChatbox = function() {
+            isOpen = !isOpen;
+            var win = document.querySelector('.chatbox-window');
+            var iconOpen = document.querySelector('.chatbox-icon-open');
+            var iconClose = document.querySelector('.chatbox-icon-close');
+            win.style.display = isOpen ? 'flex' : 'none';
+            iconOpen.style.display = isOpen ? 'none' : 'inline';
+            iconClose.style.display = isOpen ? 'inline' : 'none';
+            if (isOpen) {
+                document.getElementById('chatInput').focus();
+                scrollToBottom();
+            }
+        };
+
+        function scrollToBottom() {
+            var el = document.getElementById('chatMessages');
+            setTimeout(function(){ el.scrollTop = el.scrollHeight; }, 50);
+        }
+
+        function appendMessage(role, text) {
+            var container = document.getElementById('chatMessages');
+            var div = document.createElement('div');
+            div.className = 'chat-msg ' + (role === 'user' ? 'user' : 'bot');
+            var avatarHtml = role === 'user'
+                ? '<div class="chat-msg-avatar user-av"><i class="fas fa-user"></i></div>'
+                : '<div class="chat-msg-avatar"><i class="fas fa-robot"></i></div>';
+            div.innerHTML = avatarHtml + '<div class="chat-msg-bubble">' + formatText(text) + '</div>';
+            container.appendChild(div);
+            scrollToBottom();
+        }
+
+        function formatText(text) {
+            // Basic markdown: bold, newlines
+            return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                       .replace(/\n/g, '<br>');
+        }
+
+        function showTyping() {
+            var container = document.getElementById('chatMessages');
+            var div = document.createElement('div');
+            div.className = 'chat-msg bot typing-indicator';
+            div.id = 'typingIndicator';
+            div.innerHTML = '<div class="chat-msg-avatar"><i class="fas fa-robot"></i></div>'
+                + '<div class="chat-msg-bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+            container.appendChild(div);
+            scrollToBottom();
+        }
+
+        function removeTyping() {
+            var el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        window.sendChat = function() {
+            if (isSending) return;
+            var input = document.getElementById('chatInput');
+            var text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            appendMessage('user', text);
+            chatHistory.push({role: 'user', content: text});
+
+            isSending = true;
+            document.getElementById('chatSendBtn').disabled = true;
+            showTyping();
+
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({messages: chatHistory})
+            })
+            .then(function(res){ return res.json(); })
+            .then(function(data){
+                removeTyping();
+                var reply = 'Xin lỗi, tôi không thể trả lời lúc này.';
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    reply = data.choices[0].message.content;
+                } else if (data.error) {
+                    reply = data.error;
+                }
+                chatHistory.push({role: 'assistant', content: reply});
+                appendMessage('assistant', reply);
+            })
+            .catch(function(){
+                removeTyping();
+                appendMessage('assistant', 'Lỗi kết nối. Vui lòng thử lại sau.');
+            })
+            .finally(function(){
+                isSending = false;
+                document.getElementById('chatSendBtn').disabled = false;
+                input.focus();
+            });
+        };
+    })();
+    </script>
+</body>
+</html>

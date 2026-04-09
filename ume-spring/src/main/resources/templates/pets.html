@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+
+<style>
+    .pets-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 48px 0 40px;
+        text-align: center;
+        color: #fff;
+        margin-bottom: 0;
+    }
+    .pets-hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+    .pets-hero p { opacity: 0.85; font-size: 1.05rem; }
+
+    .pets-filters {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        padding: 20px 24px;
+        margin: -28px auto 28px;
+        max-width: 900px;
+        position: relative;
+        z-index: 2;
+    }
+    .pets-filter-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .pets-filter-row:last-child { margin-bottom: 0; }
+    .pets-filter-label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #64748b;
+        min-width: 90px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 2px solid #e2e8f0;
+        background: #fff;
+        color: #475569;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .pill:hover { border-color: #7c3aed; color: #7c3aed; background: #f5f3ff; }
+    .pill.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+
+    .pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    @media (max-width: 900px) { .pet-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .pet-grid { grid-template-columns: 1fr; } }
+
+    .pet-card {
+        background: #fff;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+    .pet-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(124,58,237,0.15); }
+
+    .pet-card-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 2;
+        padding: 4px 14px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+    }
+    .badge-sale { background: linear-gradient(135deg, #f59e0b, #f97316); color: #fff; }
+    .badge-adoption { background: linear-gradient(135deg, #ec4899, #f43f5e); color: #fff; }
+
+    .pet-card-thumb {
+        position: relative;
+        overflow: hidden;
+        height: 240px;
+    }
+    .pet-card-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+    .pet-card:hover .pet-card-thumb img { transform: scale(1.05); }
+
+    .pet-card-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 32px 16px 12px;
+        background: linear-gradient(transparent, rgba(0,0,0,0.6));
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+    .pet-card-overlay .pet-name {
+        color: #fff;
+        font-size: 1.15rem;
+        font-weight: 700;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+
+    .pet-card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+
+    .pet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pet-mini-tag {
+        font-size: 0.75rem;
+        padding: 3px 10px;
+        border-radius: 50px;
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .pet-health-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .pet-health-chip {
+        font-size: 0.72rem;
+        padding: 3px 10px;
+        border-radius: 50px;
+        font-weight: 600;
+    }
+    .chip-vaccine { background: #dcfce7; color: #166534; }
+    .chip-neuter { background: #fce7f3; color: #9d174d; }
+
+    .pet-card-price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    .pet-price {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #dc2626;
+    }
+    .pet-owner {
+        font-size: 0.78rem;
+        color: #94a3b8;
+    }
+
+    .pet-card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: auto;
+    }
+    .btn-pet-detail {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border: 2px solid #7c3aed;
+        color: #7c3aed;
+        background: #fff;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .btn-pet-detail:hover { background: #7c3aed; color: #fff; }
+    .btn-pet-cart {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        border: none;
+        color: #fff;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-pet-cart:hover { background: linear-gradient(135deg, #6d28d9, #5b21b6); transform: translateY(-1px); }
+
+    .pets-search {
+        display: flex;
+        max-width: 480px;
+        margin: 0 auto 16px;
+    }
+    .pets-search input {
+        flex: 1;
+        padding: 10px 18px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-right: none;
+        border-radius: 50px 0 0 50px;
+        background: rgba(255,255,255,0.15);
+        color: #fff;
+        font-size: 0.95rem;
+        outline: none;
+    }
+    .pets-search input::placeholder { color: rgba(255,255,255,0.6); }
+    .pets-search button {
+        padding: 10px 20px;
+        border-radius: 0 50px 50px 0;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-left: none;
+        background: rgba(255,255,255,0.2);
+        color: #fff;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+    }
+    .pets-search button:hover { background: rgba(255,255,255,0.35); }
+
+    .pets-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: #94a3b8;
+    }
+    .pets-empty i { font-size: 3rem; margin-bottom: 12px; display: block; }
+</style>
+
+    <!-- Hero Section -->
+    <div class="pets-hero">
+        <h1>🐾 Tất cả thú cưng</h1>
+        <p>Tìm người bạn đồng hành hoàn hảo cho gia đình bạn</p>
+        <form th:action="@{/pets(keyword=${keyword})}" method="get" class="pets-search" style="margin-top: 20px;">
+            <input type="text" name="keyword" placeholder="Tìm kiếm thú cưng..." th:value="${keyword}">
+            <button type="submit"><i class="fas fa-search"></i></button>
+            <input type="hidden" name="type" th:value="${selectedType}">
+        </form>
+    </div>
+
+    <div class="container" style="padding-bottom: 48px;">
+
+        <!-- Filters Card -->
+        <div class="pets-filters">
+            <div class="pets-filter-row">
+                <span class="pets-filter-label">Loại:</span>
+                <a th:href="@{/pets(keyword=${keyword})}" class="pill" th:classappend="${selectedType == null} ? 'active'">Tất cả</a>
+                <a th:href="@{/pets(type='Chó',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Chó'} ? 'active'">🐶 Chó</a>
+                <a th:href="@{/pets(type='Mèo',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Mèo'} ? 'active'">🐱 Mèo</a>
+                <a th:href="@{/pets(type='Chim',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Chim'} ? 'active'">🐦 Chim</a>
+                <a th:href="@{/pets(type='Cá',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Cá'} ? 'active'">🐟 Cá</a>
+                <a th:href="@{/pets(type='Hamster',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Hamster'} ? 'active'">🐹 Hamster</a>
+                <a th:href="@{/pets(type='Thỏ',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Thỏ'} ? 'active'">🐰 Thỏ</a>
+                <a th:href="@{/pets(type='Khác',keyword=${keyword})}" class="pill" th:classappend="${selectedType == 'Khác'} ? 'active'">Khác</a>
+            </div>
+            <div class="pets-filter-row">
+                <span class="pets-filter-label">Hình thức:</span>
+                <a href="#" class="pill active" data-listing="all">Tất cả</a>
+                <a href="#" class="pill" data-listing="ADOPTION">❤️ Nhận nuôi</a>
+                <a href="#" class="pill" data-listing="SALE">✨ Mua bán</a>
+            </div>
+        </div>
+
+        <!-- Pets Grid -->
+        <div class="pet-grid" id="petsGrid" th:if="${!pets.isEmpty()}">
+            <div class="pet-card" th:each="pet : ${pets}" th:attr="data-listing=${pet.listingType.name()}">
+
+                <!-- Badge -->
+                <span class="pet-card-badge badge-sale" th:if="${pet.listingType.name() == 'SALE'}">🏷️ Đang bán</span>
+                <span class="pet-card-badge badge-adoption" th:if="${pet.listingType.name() == 'ADOPTION'}">❤️ Nhận nuôi</span>
+
+                <!-- Thumbnail with overlay -->
+                <a th:href="@{/pets/{id}(id=${pet.id})}" class="pet-card-thumb">
+                    <img th:src="${pet.imageUrl != null} ? ${pet.imageUrl} : '/images/no-image.png'" th:alt="${pet.name}">
+                    <div class="pet-card-overlay">
+                        <span class="pet-name" th:text="${pet.name}">Tên</span>
+                    </div>
+                </a>
+
+                <div class="pet-card-body">
+                    <!-- Tags -->
+                    <div class="pet-tags">
+                        <span class="pet-mini-tag" th:if="${pet.type != null}">
+                            <i class="fas fa-paw"></i> <span th:text="${pet.type}">Loại</span>
+                        </span>
+                        <span class="pet-mini-tag" th:if="${pet.breed != null}" th:text="${pet.breed}">Giống</span>
+                        <span class="pet-mini-tag" th:if="${pet.age != null}">
+                            <span th:text="${pet.age}">1</span> <span th:text="${pet.ageUnit ?: 'tuổi'}">tuổi</span>
+                        </span>
+                        <span class="pet-mini-tag" th:if="${pet.gender != null}" th:text="${pet.gender}">Giới tính</span>
+                    </div>
+
+                    <!-- Health -->
+                    <div class="pet-health-row" th:if="${pet.vaccinated or pet.neutered}">
+                        <span class="pet-health-chip chip-vaccine" th:if="${pet.vaccinated}">✓ Tiêm phòng</span>
+                        <span class="pet-health-chip chip-neuter" th:if="${pet.neutered}">♥ Triệt sản</span>
+                    </div>
+
+                    <!-- Price & Owner -->
+                    <div class="pet-card-price-row">
+                        <span class="pet-price" th:if="${pet.listingPrice != null}" th:text="${pet.formattedPrice}">0đ</span>
+                        <span class="pet-price" th:if="${pet.listingPrice == null}" style="color: #16a34a;">Miễn phí</span>
+                        <span class="pet-owner" th:if="${pet.owner != null}">
+                            <i class="fas fa-user"></i> <span th:text="${pet.owner.fullName}">Chủ</span>
+                        </span>
+                    </div>
+
+                    <!-- Actions: View Detail + Add to Cart -->
+                    <div class="pet-card-actions">
+                        <a th:href="@{/pets/{id}(id=${pet.id})}" class="btn-pet-detail">
+                            <i class="fas fa-eye"></i> Chi tiết
+                        </a>
+                        <form th:if="${pet.listingType.name() != 'NONE'}" th:action="@{/cart/add}" method="post" style="flex:1; display:flex;">
+                            <input type="hidden" name="petId" th:value="${pet.id}">
+                            <button type="submit" class="btn-pet-cart" style="width:100%;">
+                                <i class="fas fa-cart-plus"></i>
+                                <span th:if="${pet.listingType.name() == 'SALE'}">Mua</span>
+                                <span th:if="${pet.listingType.name() == 'ADOPTION'}">Nhận nuôi</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="pets-empty" th:if="${pets.isEmpty()}">
+            <i class="fas fa-paw"></i>
+            <p style="font-size: 1.1rem;">Chưa có thú cưng nào.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" th:if="${page.totalPages > 1}" style="margin-top: 32px;">
+            <a th:if="${page.number > 0}" th:href="@{/pets(page=${page.number - 1}, type=${selectedType})}">&laquo; Trước</a>
+            <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}" th:if="${i >= page.number - 2 and i <= page.number + 2}">
+                <a th:href="@{/pets(page=${i}, type=${selectedType})}" th:text="${i + 1}" th:classappend="${i == page.number} ? 'active'"></a>
+            </span>
+            <a th:if="${page.number < page.totalPages - 1}" th:href="@{/pets(page=${page.number + 1}, type=${selectedType})}">Sau &raquo;</a>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('[data-listing]').forEach(function(tab) {
+            if (!tab.classList.contains('pill')) return;
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.pill[data-listing]').forEach(function(t) { t.classList.remove('active'); });
+                this.classList.add('active');
+                var listing = this.getAttribute('data-listing');
+                document.querySelectorAll('#petsGrid .pet-card').forEach(function(card) {
+                    if (listing === 'all' || card.getAttribute('data-listing') === listing) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</main>
+</body>
+</html>

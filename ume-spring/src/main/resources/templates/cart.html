@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Giỏ hàng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section cart-page">
+        <div class="container">
+            <h2 class="mb-3">Giỏ hàng</h2>
+
+            <div th:if="${cartItems != null and !cartItems.isEmpty()}">
+                <div class="table-responsive">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Sản phẩm</th>
+                                <th>Giá</th>
+                                <th>Số lượng</th>
+                                <th>Tạm tính</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Product items -->
+                            <tr th:each="item : ${cartItems}" th:if="${item.type == 'product'}">
+                                <td style="display: flex; align-items: center; gap: 12px;">
+                                    <img th:src="${item.product.imageUrl != null} ? ${item.product.imageUrl} : '/images/no-image.png'"
+                                         th:alt="${item.product.name}">
+                                    <a th:href="@{/products/{id}(id=${item.product.id})}" th:text="${item.product.name}" style="font-weight: 500;">Sản phẩm</a>
+                                </td>
+                                <td th:text="${item.product.formattedPrice}">0đ</td>
+                                <td>
+                                    <form th:action="@{/cart/update}" method="post" style="display: flex; gap: 8px; align-items: center;">
+                                        <input type="hidden" name="productId" th:value="${item.product.id}">
+                                        <input type="number" name="quantity" th:value="${item.quantity}" min="1"
+                                               style="width: 70px; padding: 4px 8px; border: 1px solid var(--gray-light); border-radius: 4px;">
+                                        <button type="submit" class="btn btn-sm" style="padding: 4px 10px; background: var(--gray-light);">Cập nhật</button>
+                                    </form>
+                                </td>
+                                <td style="font-weight: 600; color: var(--primary);"
+                                    th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                                <td>
+                                    <form th:action="@{/cart/remove}" method="post">
+                                        <input type="hidden" name="productId" th:value="${item.product.id}">
+                                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <!-- Pet items -->
+                            <tr th:each="item : ${cartItems}" th:if="${item.type == 'pet'}">
+                                <td style="display: flex; align-items: center; gap: 12px;">
+                                    <img th:src="${item.pet.imageUrl != null} ? ${item.pet.imageUrl} : '/images/no-image.png'"
+                                         th:alt="${item.pet.name}">
+                                    <div>
+                                        <a th:href="@{/pets/{id}(id=${item.pet.id})}" th:text="${item.pet.name}" style="font-weight: 500;">Thú cưng</a>
+                                        <div style="font-size: 0.78rem; color: var(--gray);">
+                                            <span class="badge badge-confirmed" th:if="${item.pet.listingType.name() == 'SALE'}" style="font-size: 0.7rem;">Mua bán</span>
+                                            <span class="badge badge-completed" th:if="${item.pet.listingType.name() == 'ADOPTION'}" style="font-size: 0.7rem;">Nhận nuôi</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="${item.pet.listingPrice != null} ? ${item.pet.formattedPrice} + 'đ' : 'Miễn phí'">0đ</td>
+                                <td>1</td>
+                                <td style="font-weight: 600; color: var(--primary);"
+                                    th:text="${#numbers.formatDecimal(item.subtotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                                <td>
+                                    <form th:action="@{/cart/remove}" method="post">
+                                        <input type="hidden" name="petId" th:value="${item.pet.id}">
+                                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="cart-summary" style="text-align: right;">
+                    <div class="total">
+                        Tổng cộng: <span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                    </div>
+                    <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 12px;">
+                        <a th:href="@{/products}" class="btn btn-outline">Tiếp tục mua sắm</a>
+                        <a th:href="@{/checkout}" class="btn btn-primary btn-lg">Thanh toán</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center" th:if="${cartItems == null or cartItems.isEmpty()}">
+                <i class="fas fa-shopping-cart" style="font-size: 4rem; color: var(--gray-light); margin-bottom: 20px;"></i>
+                <p class="text-gray" style="font-size: 1.1rem; margin-bottom: 20px;">Giỏ hàng trống</p>
+                <a th:href="@{/products}" class="btn btn-primary">Mua sắm ngay</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

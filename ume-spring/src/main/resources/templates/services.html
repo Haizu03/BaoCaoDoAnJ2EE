@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Dịch vụ</title></head>
+<body>
+<main layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>🐾 Dịch vụ của chúng tôi</h1>
+        <p>Đội ngũ chuyên nghiệp, tận tâm chăm sóc thú cưng của bạn</p>
+    </div>
+
+    <div class="container">
+        <!-- Category Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="#" class="filter-tab active" data-cat="all">Tất cả</a>
+            <a th:each="cat : ${categories}"
+               th:href="'#'"
+               th:text="${cat.name}"
+               th:attr="data-cat=${cat.id}"
+               class="filter-tab">Danh mục</a>
+        </div>
+
+        <!-- Services Grid -->
+        <div class="grid grid-3" style="padding-bottom: 48px;" id="servicesGrid">
+            <div class="card"
+                 th:each="service : ${services}"
+                 th:attr="data-cat-id=${service.category != null ? service.category.id : ''}">
+                <!-- Card Image Area -->
+                <div class="service-card-img-wrap">
+                    <img th:src="${service.imageUrl != null} ? ${service.imageUrl} : '/images/no-image.png'"
+                         th:alt="${service.name}">
+                    <div class="star-badge"><i class="fas fa-star"></i></div>
+                </div>
+                <!-- Card Body -->
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${service.name}">Dịch vụ</h3>
+                    <p style="font-size:0.85rem; color:var(--gray); margin-bottom:10px; line-height:1.5;"
+                       th:text="${service.description != null} ? ${service.description} : 'Dịch vụ chăm sóc thú cưng chuyên nghiệp'">Mô tả</p>
+                    <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.82rem; color:var(--gray); margin-bottom:8px;">
+                        <span><i class="fas fa-clock"></i> <span th:text="${service.durationMinutes}">30</span> phút</span>
+                        <span>
+                            <i class="fas fa-star" style="color:#fbbf24;"></i>
+                            <span th:if="${service.averageRating > 0}" th:text="${#numbers.formatDecimal(service.averageRating, 1, 1)}">4.5</span>
+                            <span th:if="${service.averageRating <= 0}">Mới</span>
+                        </span>
+                    </div>
+                    <div class="price-red" style="font-size:1.1rem;" th:text="${service.formattedPrice + ' đ'}">0 đ</div>
+                </div>
+                <div class="card-actions">
+                    <a th:href="@{/booking}" class="btn btn-primary btn-sm btn-block">
+                        <i class="fas fa-calendar-check"></i> Đặt lịch
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="text-center mt-3" th:if="${services.isEmpty()}">
+            <p class="text-gray" style="font-size:1.1rem; padding-bottom:48px;">Chưa có dịch vụ nào.</p>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.filter-tab').forEach(function(tab) {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                var cat = this.getAttribute('data-cat');
+                document.querySelectorAll('#servicesGrid .card').forEach(function(card) {
+                    if (cat === 'all' || card.getAttribute('data-cat-id') == cat) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>AI Nhận Diện Thú Cưng</title>
+</head>
+<body>
+<main layout:fragment="content">
+<style>
+/* ========== AI Recognition Page ========== */
+.ai-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 60px 0 40px;
+    text-align: center; color: #fff;
+}
+.ai-hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 8px; }
+.ai-hero p { font-size: 1.1rem; opacity: 0.9; }
+
+.ai-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+.ai-main { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 36px auto; }
+
+/* Upload area */
+.ai-upload-card {
+    background: #fff; border-radius: 16px; padding: 28px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.ai-upload-card h2 { font-size: 1.2rem; margin-bottom: 16px; color: #333; }
+.ai-upload-card h2 i { color: #667eea; margin-right: 8px; }
+
+.ai-dropzone {
+    border: 2px dashed #d0d5e0; border-radius: 12px; padding: 48px 24px;
+    text-align: center; cursor: pointer; transition: all 0.3s;
+    background: #f8f9ff; position: relative;
+}
+.ai-dropzone:hover, .ai-dropzone.dragover { border-color: #667eea; background: #eef0ff; }
+.ai-dropzone i.upload-icon { font-size: 3rem; color: #667eea; margin-bottom: 12px; }
+.ai-dropzone p { color: #666; margin: 4px 0; }
+.ai-dropzone .browse-text { color: #667eea; font-weight: 600; text-decoration: underline; }
+.ai-dropzone input { display: none; }
+
+.ai-preview-wrap { position: relative; margin-top: 16px; display: none; }
+.ai-preview-wrap img { width: 100%; border-radius: 10px; display: block; }
+.ai-preview-wrap canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+}
+.ai-btn-remove {
+    position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.6);
+    color: #fff; border: none; border-radius: 50%; width: 32px; height: 32px;
+    cursor: pointer; font-size: 0.9rem;
+}
+
+.ai-actions { margin-top: 16px; display: flex; gap: 12px; }
+.ai-btn-detect {
+    flex: 1; padding: 14px; border: none; border-radius: 10px; font-size: 1rem;
+    font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2); color: #fff;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.ai-btn-detect:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(102,126,234,0.4); }
+.ai-btn-detect:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.ai-loading { display: none; text-align: center; padding: 20px; }
+.ai-loading .spinner {
+    width: 40px; height: 40px; border: 4px solid #e0e0e0; border-top-color: #667eea;
+    border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ai-loading p { color: #666; font-size: 0.95rem; }
+
+/* Results area */
+.ai-results-card {
+    background: #fff; border-radius: 16px; padding: 28px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.ai-results-card h2 { font-size: 1.2rem; margin-bottom: 16px; color: #333; }
+.ai-results-card h2 i { color: #28a745; margin-right: 8px; }
+
+.ai-empty-state {
+    text-align: center; padding: 60px 20px; color: #999;
+}
+.ai-empty-state i { font-size: 4rem; margin-bottom: 16px; color: #ddd; }
+.ai-empty-state p { font-size: 0.95rem; }
+
+/* Detection results */
+.ai-stats { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.ai-stat-badge {
+    display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+    background: linear-gradient(135deg, #f0f4ff, #e8ecff); border-radius: 10px;
+    font-weight: 600; font-size: 0.9rem; color: #444;
+}
+.ai-stat-badge .stat-count {
+    background: #667eea; color: #fff; width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 0.85rem;
+}
+.ai-stat-badge.total { background: linear-gradient(135deg, #fff3e0, #ffe0b2); }
+.ai-stat-badge.total .stat-count { background: #ff9800; }
+
+.ai-detail-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.ai-detail-item {
+    display: flex; align-items: center; gap: 14px; padding: 14px;
+    background: #f8f9fa; border-radius: 10px; border-left: 4px solid #667eea;
+    cursor: pointer; transition: all 0.3s; position: relative;
+}
+.ai-detail-item:hover { background: #eef0ff; border-left-color: #764ba2; transform: translateX(4px); }
+.ai-detail-item.active { background: #e8ecff; border-left-color: #764ba2; box-shadow: 0 2px 12px rgba(102,126,234,0.2); }
+.ai-detail-item.active::after {
+    content: '\f078'; font-family: 'Font Awesome 5 Free'; font-weight: 900;
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: #667eea; font-size: 0.8rem;
+}
+.ai-detail-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.3rem; flex-shrink: 0;
+}
+.ai-detail-info { flex: 1; }
+.ai-detail-info h4 { margin: 0 0 2px; font-size: 0.95rem; color: #333; }
+.ai-detail-info p { margin: 0; font-size: 0.82rem; color: #888; }
+.ai-confidence {
+    margin-left: auto; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+}
+.ai-confidence.high { background: #d4edda; color: #155724; }
+.ai-confidence.medium { background: #fff3cd; color: #856404; }
+.ai-confidence.low { background: #f8d7da; color: #721c24; }
+
+/* Expanded detail panel */
+.ai-detail-expanded {
+    background: #fff; border-radius: 12px; padding: 24px; margin-bottom: 20px;
+    border: 2px solid #667eea; box-shadow: 0 4px 20px rgba(102,126,234,0.15);
+    animation: slideDown 0.3s ease;
+}
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+.ai-detail-expanded-header {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px; padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+}
+.ai-detail-expanded-header .exp-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 1.8rem;
+}
+.ai-detail-expanded-header h3 { margin: 0; font-size: 1.2rem; color: #333; }
+.ai-detail-expanded-header .exp-subtitle { margin: 2px 0 0; font-size: 0.85rem; color: #888; }
+.ai-specs-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;
+}
+.ai-spec-item {
+    display: flex; align-items: center; gap: 10px; padding: 12px;
+    background: #f8f9ff; border-radius: 10px;
+}
+.ai-spec-item i { color: #667eea; font-size: 1.1rem; width: 20px; text-align: center; }
+.ai-spec-item .spec-label { font-size: 0.75rem; color: #999; text-transform: uppercase; font-weight: 600; }
+.ai-spec-item .spec-value { font-size: 0.88rem; color: #333; font-weight: 600; }
+.ai-breeds-section { margin-top: 14px; }
+.ai-breeds-section h5 { font-size: 0.85rem; color: #555; margin: 0 0 8px; }
+.ai-breed-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-breed-tag {
+    padding: 4px 12px; border-radius: 16px; font-size: 0.78rem; font-weight: 600;
+    background: linear-gradient(135deg, #f0f4ff, #e8ecff); color: #667eea; border: 1px solid #d8e0ff;
+}
+.ai-tips-box {
+    margin-top: 14px; padding: 14px; background: #f0f8ff; border-radius: 10px;
+    border-left: 3px solid #667eea;
+}
+.ai-tips-box h5 { font-size: 0.85rem; color: #667eea; margin: 0 0 6px; }
+.ai-tips-box p { font-size: 0.82rem; color: #555; margin: 0; line-height: 1.5; }
+
+/* Related pets */
+.ai-related-title {
+    font-size: 1.1rem; font-weight: 700; color: #333; margin: 24px 0 14px;
+    padding-top: 20px; border-top: 1px solid #eee;
+}
+.ai-related-title i { color: #ff6b6b; margin-right: 6px; }
+.ai-related-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.ai-pet-card {
+    background: #f8f9fa; border-radius: 12px; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; text-decoration: none; color: inherit;
+}
+.ai-pet-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+.ai-pet-card img { width: 100%; height: 130px; object-fit: cover; }
+.ai-pet-card-body { padding: 10px 12px; }
+.ai-pet-card-body h5 { margin: 0 0 4px; font-size: 0.9rem; color: #333; }
+.ai-pet-card-body p { margin: 0; font-size: 0.78rem; color: #888; }
+.ai-pet-price {
+    font-weight: 700; color: #ff6b6b; font-size: 0.85rem; margin-top: 4px; display: block;
+}
+.ai-pet-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600;
+}
+.ai-pet-badge.sale { background: #fff3e0; color: #e65100; }
+.ai-pet-badge.adoption { background: #e8f5e9; color: #2e7d32; }
+
+/* How it works */
+.ai-how { margin: 40px auto; padding: 0 20px; max-width: 1100px; }
+.ai-how h2 { text-align: center; font-size: 1.4rem; margin-bottom: 28px; color: #333; }
+.ai-how-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.ai-how-step {
+    text-align: center; padding: 24px 16px; background: #fff; border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.ai-how-step .step-num {
+    width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem;
+}
+.ai-how-step i { font-size: 1.8rem; color: #667eea; margin-bottom: 10px; }
+.ai-how-step h4 { font-size: 0.95rem; margin: 8px 0 6px; }
+.ai-how-step p { font-size: 0.82rem; color: #888; margin: 0; }
+
+/* Supported animals */
+.ai-supported {
+    margin: 0 auto 40px; padding: 32px 20px; max-width: 1100px; text-align: center;
+}
+.ai-supported h2 { font-size: 1.4rem; margin-bottom: 20px; color: #333; }
+.ai-animal-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ai-animal-tag {
+    padding: 8px 18px; border-radius: 20px; font-size: 0.88rem; font-weight: 600;
+    background: #f0f4ff; color: #667eea; border: 1px solid #d8e0ff;
+}
+
+@media (max-width: 768px) {
+    .ai-main { grid-template-columns: 1fr; }
+    .ai-how-grid { grid-template-columns: repeat(2, 1fr); }
+    .ai-related-grid { grid-template-columns: 1fr; }
+    .ai-hero h1 { font-size: 1.6rem; }
+}
+</style>
+
+<!-- Hero -->
+<div class="ai-hero">
+    <div class="ai-container">
+        <h1><i class="fas fa-brain"></i> AI Nhận Diện Thú Cưng</h1>
+        <p>Tải ảnh lên để nhận diện loài động vật và số lượng trong hình</p>
+    </div>
+</div>
+
+<div class="ai-container">
+    <div class="ai-main">
+        <!-- Left: Upload -->
+        <div class="ai-upload-card">
+            <h2><i class="fas fa-cloud-upload-alt"></i> Tải ảnh lên</h2>
+            <div class="ai-dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-image upload-icon"></i>
+                <p>Kéo thả ảnh vào đây hoặc <span class="browse-text">chọn file</span></p>
+                <p style="font-size:0.8rem; color:#aaa;">Hỗ trợ: JPG, PNG, WEBP (tối đa 10MB)</p>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <div class="ai-preview-wrap" id="previewWrap">
+                <img id="previewImg" src="" alt="Preview">
+                <canvas id="detectionCanvas"></canvas>
+                <button class="ai-btn-remove" onclick="removeImage()" title="Xóa ảnh"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="ai-loading" id="loadingBox">
+                <div class="spinner"></div>
+                <p id="loadingText">Đang tải mô hình AI...</p>
+            </div>
+            <div class="ai-actions">
+                <button class="ai-btn-detect" id="detectBtn" onclick="runDetection()" disabled>
+                    <i class="fas fa-search"></i> Nhận diện
+                </button>
+            </div>
+        </div>
+
+        <!-- Right: Results -->
+        <div class="ai-results-card">
+            <h2><i class="fas fa-clipboard-check"></i> Kết quả nhận diện</h2>
+            <div id="resultsEmpty" class="ai-empty-state">
+                <i class="fas fa-paw"></i>
+                <p>Tải ảnh lên và bấm <strong>Nhận diện</strong> để xem kết quả</p>
+            </div>
+            <div id="resultsContent" style="display:none;">
+                <div class="ai-stats" id="statsArea"></div>
+                <div class="ai-detail-list" id="detailList"></div>
+                <div id="detailExpanded"></div>
+                <div id="relatedPetsSection" style="display:none;">
+                    <div class="ai-related-title"><i class="fas fa-store"></i> Thú cưng liên quan trong shop</div>
+                    <div class="ai-related-grid" id="relatedPetsGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How it works -->
+<div class="ai-how">
+    <h2><i class="fas fa-lightbulb" style="color:#ff9800;"></i> Cách hoạt động</h2>
+    <div class="ai-how-grid">
+        <div class="ai-how-step">
+            <div class="step-num">1</div>
+            <i class="fas fa-upload"></i>
+            <h4>Tải ảnh lên</h4>
+            <p>Chọn hoặc kéo thả ảnh chứa thú cưng</p>
+        </div>
+        <div class="ai-how-step">
+            <div class="step-num">2</div>
+            <i class="fas fa-robot"></i>
+            <h4>AI phân tích</h4>
+            <p>Mô hình YOLO nhận diện động vật trong ảnh</p>
+        </div>
+        <div class="ai-how-step">
+            <div class="step-num">3</div>
+            <i class="fas fa-info-circle"></i>
+            <h4>Xem kết quả</h4>
+            <p>Hiển thị loài, số lượng và độ chính xác</p>
+        </div>
+        <div class="ai-how-step">
+            <div class="step-num">4</div>
+            <i class="fas fa-shopping-bag"></i>
+            <h4>Gợi ý thú cưng</h4>
+            <p>Xem thú cưng liên quan có trong shop</p>
+        </div>
+    </div>
+</div>
+
+<!-- Supported -->
+<div class="ai-supported">
+    <h2>Các loài động vật được hỗ trợ nhận diện</h2>
+    <div class="ai-animal-tags">
+        <span class="ai-animal-tag">🐕 Chó</span>
+        <span class="ai-animal-tag">🐈 Mèo</span>
+        <span class="ai-animal-tag">🐦 Chim</span>
+        <span class="ai-animal-tag">🐴 Ngựa</span>
+        <span class="ai-animal-tag">🐑 Cừu</span>
+        <span class="ai-animal-tag">🐄 Bò</span>
+        <span class="ai-animal-tag">🐘 Voi</span>
+        <span class="ai-animal-tag">🐻 Gấu</span>
+        <span class="ai-animal-tag">🦓 Ngựa vằn</span>
+        <span class="ai-animal-tag">🦒 Hươu cao cổ</span>
+    </div>
+</div>
+
+<!-- TensorFlow.js + COCO-SSD -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+(function(){
+    var model = null;
+    var modelLoaded = false;
+    var imageLoaded = false;
+
+    // Animal classes from COCO dataset
+    var ANIMAL_CLASSES = ['bird','cat','dog','horse','sheep','cow','elephant','bear','zebra','giraffe'];
+    var ANIMAL_NAMES_VI = {
+        bird:'Chim', cat:'Mèo', dog:'Chó', horse:'Ngựa', sheep:'Cừu',
+        cow:'Bò', elephant:'Voi', bear:'Gấu', zebra:'Ngựa vằn', giraffe:'Hươu cao cổ'
+    };
+    var ANIMAL_ICONS = {
+        bird:'fa-dove', cat:'fa-cat', dog:'fa-dog', horse:'fa-horse',
+        sheep:'fa-sheep', cow:'fa-cow', elephant:'fa-elephant',
+        bear:'fa-paw', zebra:'fa-horse', giraffe:'fa-paw'
+    };
+    var ANIMAL_DETAILS = {
+        dog: {
+            desc:'Động vật thuần hóa phổ biến, trung thành và thân thiện. Có hơn 300 giống chó trên thế giới.',
+            tips:'Cần tắm rửa định kỳ 1-2 tuần/lần, tiêm phòng đầy đủ, chế độ ăn cân bằng protein và chất xơ. Đi dạo ít nhất 30 phút mỗi ngày.',
+            weight:'1 - 90 kg (tùy giống)', lifespan:'10 - 15 năm', size:'Nhỏ đến Rất lớn',
+            diet:'Thức ăn khô, thịt, rau củ, cơm', origin:'Toàn cầu (thuần hóa từ sói)',
+            breeds:['Poodle','Golden Retriever','Corgi','Husky','Chihuahua','Phú Quốc','Bulldog','Shiba Inu','Pomeranian','Labrador'],
+            characteristics:'Trung thành, thông minh, vui vẻ, thích giao tiếp với người'
+        },
+        cat: {
+            desc:'Mèo là thú cưng ưa thích với tính cách độc lập, khéo léo và duyên dáng.',
+            tips:'Vệ sinh khay cát thường xuyên, chải lông 2-3 lần/tuần, khám sức khỏe định kỳ 6 tháng/lần. Cần cào móng và đồ chơi kích thích trí não.',
+            weight:'2 - 8 kg (tùy giống)', lifespan:'15 - 20 năm', size:'Nhỏ đến Trung bình',
+            diet:'Thức ăn khô cho mèo, cá, thịt gà, pate', origin:'Ai Cập cổ đại',
+            breeds:['Mèo ta','British Shorthair','Persian','Maine Coon','Ragdoll','Munchkin','Scottish Fold','Siamese','Bengal','Sphynx'],
+            characteristics:'Độc lập, sạch sẽ, linh hoạt, thích khám phá'
+        },
+        bird: {
+            desc:'Chim cảnh đa dạng từ vẹt, yến phụng đến chim sáo. Nhiều loài thông minh và có thể học nói.',
+            tips:'Cần lồng rộng rãi, thức ăn đa dạng hạt và trái cây, nước sạch hàng ngày. Cho chim ra ngoài lồng tập bay 1-2 giờ/ngày.',
+            weight:'0.03 - 1.5 kg (tùy loài)', lifespan:'5 - 60 năm (tùy loài)', size:'Rất nhỏ đến Trung bình',
+            diet:'Hạt kê, hạt hướng dương, trái cây, rau xanh', origin:'Toàn cầu',
+            breeds:['Vẹt Cockatiel','Yến phụng','Vẹt Lovebird','Chim sáo','Vẹt xám Châu Phi','Hoàng yến','Chào mào','Chim sẻ'],
+            characteristics:'Thông minh, hát hay, nhiều loài biết nói, năng động'
+        },
+        horse: {
+            desc:'Ngựa là động vật mạnh mẽ, thanh lịch, được thuần hóa hàng ngàn năm để cưỡi và vận chuyển.',
+            tips:'Cần không gian rộng (ít nhất 1 mẫu đất), thức ăn giàu chất xơ, chăm sóc móng mỗi 6-8 tuần và kiểm tra răng định kỳ.',
+            weight:'380 - 1000 kg', lifespan:'25 - 30 năm', size:'Lớn đến Rất lớn',
+            diet:'Cỏ, cỏ khô, ngũ cốc, cà rốt', origin:'Trung Á',
+            breeds:['Arabian','Thoroughbred','Quarter Horse','Mustang','Appaloosa','Clydesdale','Shetland Pony'],
+            characteristics:'Mạnh mẽ, nhanh nhẹn, trung thành, nhạy cảm'
+        },
+        sheep: {
+            desc:'Cừu là gia súc hiền lành, được nuôi lấy lông len và thịt từ hàng ngàn năm.',
+            tips:'Cần đồng cỏ rộng, cắt lông 1-2 lần/năm, tiêm phòng và tẩy giun định kỳ.',
+            weight:'45 - 160 kg', lifespan:'10 - 12 năm', size:'Trung bình',
+            diet:'Cỏ tươi, cỏ khô, ngũ cốc', origin:'Tây Á',
+            breeds:['Merino','Suffolk','Dorper','Romney','Texel','Corriedale'],
+            characteristics:'Hiền lành, sống theo bầy đàn, dễ nuôi'
+        },
+        cow: {
+            desc:'Bò là gia súc quan trọng nhất cho nông nghiệp, cung cấp sữa, thịt và sức kéo.',
+            tips:'Cần chuồng trại sạch sẽ, thức ăn đầy đủ dinh dưỡng, nước uống sạch, kiểm tra sức khỏe và tiêm phòng định kỳ.',
+            weight:'400 - 1100 kg', lifespan:'18 - 22 năm', size:'Lớn',
+            diet:'Cỏ, rơm, cám, ngô, thức ăn hỗn hợp', origin:'Trung Đông',
+            breeds:['Bò sữa Holstein','Angus','Hereford','Brahman','Jersey','Bò vàng Việt Nam'],
+            characteristics:'Hiền lành, sống bầy đàn, kiên nhẫn'
+        },
+        elephant: {
+            desc:'Voi là động vật trên cạn lớn nhất, rất thông minh với trí nhớ tuyệt vời và cấu trúc xã hội phức tạp.',
+            tips:'Động vật hoang dã cần bảo tồn nghiêm ngặt. Không nên nuôi nhốt. Hỗ trợ các tổ chức bảo tồn voi.',
+            weight:'2700 - 6000 kg', lifespan:'60 - 70 năm', size:'Rất lớn',
+            diet:'Cỏ, lá cây, vỏ cây, trái cây (150-200 kg/ngày)', origin:'Châu Phi, Châu Á',
+            breeds:['Voi châu Phi','Voi châu Á','Voi rừng châu Phi'],
+            characteristics:'Cực kỳ thông minh, tình cảm, sống theo bầy đàn mẫu hệ'
+        },
+        bear: {
+            desc:'Gấu là động vật ăn tạp lớn, sống ở nhiều môi trường từ Bắc Cực đến rừng nhiệt đới.',
+            tips:'Động vật hoang dã nguy hiểm, tuyệt đối không tiếp cận. Cần bảo tồn môi trường sống tự nhiên.',
+            weight:'60 - 600 kg (tùy loài)', lifespan:'20 - 35 năm', size:'Lớn đến Rất lớn',
+            diet:'Cá, mật ong, quả mọng, côn trùng, thịt', origin:'Bắc Mỹ, Châu Á, Châu Âu',
+            breeds:['Gấu nâu','Gấu Bắc Cực','Gấu đen','Gấu trúc','Gấu ngựa','Gấu mặt trời'],
+            characteristics:'Mạnh mẽ, đơn độc, ngủ đông (một số loài), bơi giỏi'
+        },
+        zebra: {
+            desc:'Ngựa vằn nổi bật với bộ lông sọc đen trắng độc đáo, mỗi cá thể có hoa văn riêng biệt.',
+            tips:'Động vật hoang dã, không thể thuần hóa hoàn toàn. Hỗ trợ bảo tồn qua các tổ chức quốc tế.',
+            weight:'350 - 450 kg', lifespan:'20 - 30 năm', size:'Lớn',
+            diet:'Cỏ, lá cây, vỏ cây', origin:'Châu Phi',
+            breeds:['Ngựa vằn đồng bằng','Ngựa vằn núi','Ngựa vằn Grevy'],
+            characteristics:'Sống bầy đàn, chạy nhanh, sọc vằn là dấu vân tay riêng'
+        },
+        giraffe: {
+            desc:'Hươu cao cổ là động vật cao nhất thế giới (lên đến 5.7m), sống ở thảo nguyên châu Phi.',
+            tips:'Động vật hoang dã quý hiếm cần bảo tồn. Số lượng đang suy giảm do mất môi trường sống.',
+            weight:'800 - 1200 kg', lifespan:'25 - 30 năm', size:'Rất lớn',
+            diet:'Lá cây keo, chồi non, trái cây (ăn 34 kg/ngày)', origin:'Châu Phi',
+            breeds:['Hươu cao cổ Masai','Hươu cao cổ lưới','Hươu cao cổ Rothschild','Hươu cao cổ Nam Phi'],
+            characteristics:'Hiền lành, cổ dài độc đáo, lưỡi dài 45cm, tim nặng 11kg'
+        }
+    };
+
+    // Load model
+    function loadModel() {
+        showLoading('Đang tải mô hình AI nhận diện...');
+        cocoSsd.load({base:'lite_mobilenet_v2'}).then(function(m){
+            model = m;
+            modelLoaded = true;
+            hideLoading();
+            updateDetectBtn();
+            console.log('COCO-SSD model loaded');
+        }).catch(function(err){
+            hideLoading();
+            alert('Không thể tải mô hình AI. Vui lòng tải lại trang.');
+            console.error(err);
+        });
+    }
+
+    // Drag & drop
+    var dz = document.getElementById('dropzone');
+    dz.addEventListener('dragover', function(e){ e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', function(e){ e.preventDefault(); dz.classList.remove('dragover'); });
+    dz.addEventListener('drop', function(e){
+        e.preventDefault(); dz.classList.remove('dragover');
+        if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    document.getElementById('fileInput').addEventListener('change', function(e){
+        if(e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    function handleFile(file) {
+        if(!file.type.startsWith('image/')) { alert('Vui lòng chọn file ảnh!'); return; }
+        if(file.size > 10*1024*1024) { alert('File ảnh không quá 10MB!'); return; }
+        var reader = new FileReader();
+        reader.onload = function(e){
+            var img = document.getElementById('previewImg');
+            img.src = e.target.result;
+            img.onload = function(){
+                document.getElementById('previewWrap').style.display = 'block';
+                document.getElementById('dropzone').style.display = 'none';
+                imageLoaded = true;
+                updateDetectBtn();
+                clearResults();
+            };
+        };
+        reader.readAsDataURL(file);
+    }
+
+    window.removeImage = function(){
+        document.getElementById('previewWrap').style.display = 'none';
+        document.getElementById('dropzone').style.display = 'block';
+        document.getElementById('fileInput').value = '';
+        imageLoaded = false;
+        updateDetectBtn();
+        clearResults();
+        var c = document.getElementById('detectionCanvas');
+        c.getContext('2d').clearRect(0,0,c.width,c.height);
+    };
+
+    function updateDetectBtn() {
+        document.getElementById('detectBtn').disabled = !(modelLoaded && imageLoaded);
+    }
+
+    function showLoading(text) {
+        document.getElementById('loadingBox').style.display = 'block';
+        document.getElementById('loadingText').textContent = text;
+    }
+    function hideLoading() { document.getElementById('loadingBox').style.display = 'none'; }
+
+    function clearResults() {
+        document.getElementById('resultsEmpty').style.display = 'block';
+        document.getElementById('resultsContent').style.display = 'none';
+        document.getElementById('relatedPetsSection').style.display = 'none';
+        document.getElementById('detailExpanded').innerHTML = '';
+        window._detectedAnimals = null;
+    }
+
+    // Run detection
+    window.runDetection = function(){
+        if(!model || !imageLoaded) return;
+        var btn = document.getElementById('detectBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang nhận diện...';
+        showLoading('Đang phân tích ảnh...');
+
+        var img = document.getElementById('previewImg');
+        model.detect(img).then(function(predictions){
+            hideLoading();
+            btn.innerHTML = '<i class="fas fa-search"></i> Nhận diện';
+            btn.disabled = false;
+
+            // Filter animal predictions
+            var animals = predictions.filter(function(p){ return ANIMAL_CLASSES.indexOf(p.class) !== -1; });
+            drawBoxes(img, animals);
+            showResults(animals, predictions);
+        }).catch(function(err){
+            hideLoading();
+            btn.innerHTML = '<i class="fas fa-search"></i> Nhận diện';
+            btn.disabled = false;
+            alert('Lỗi nhận diện: ' + err.message);
+        });
+    };
+
+    function drawBoxes(img, animals) {
+        var canvas = document.getElementById('detectionCanvas');
+        var wrap = document.getElementById('previewWrap');
+        var scaleX = img.clientWidth / img.naturalWidth;
+        var scaleY = img.clientHeight / img.naturalHeight;
+        canvas.width = img.clientWidth;
+        canvas.height = img.clientHeight;
+        var ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+
+        var colors = ['#ff6b6b','#667eea','#28a745','#ff9800','#e91e63','#00bcd4','#9c27b0','#795548'];
+        animals.forEach(function(a, i){
+            var x = a.bbox[0]*scaleX, y = a.bbox[1]*scaleY;
+            var w = a.bbox[2]*scaleX, h = a.bbox[3]*scaleY;
+            var color = colors[i % colors.length];
+
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x, y, w, h);
+
+            // Label
+            var label = ANIMAL_NAMES_VI[a.class] + ' ' + Math.round(a.score*100) + '%';
+            ctx.font = 'bold 14px Be Vietnam Pro, sans-serif';
+            var tw = ctx.measureText(label).width + 12;
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y - 26, tw, 24);
+            ctx.fillStyle = '#fff';
+            ctx.fillText(label, x + 6, y - 8);
+        });
+    }
+
+    function showResults(animals, allPredictions) {
+        document.getElementById('resultsEmpty').style.display = 'none';
+        document.getElementById('resultsContent').style.display = 'block';
+
+        // Stats
+        var statsHtml = '<div class="ai-stat-badge total"><span class="stat-count">' + animals.length + '</span> Tổng động vật</div>';
+        var countMap = {};
+        animals.forEach(function(a){
+            countMap[a.class] = (countMap[a.class]||0) + 1;
+        });
+        for(var cls in countMap){
+            statsHtml += '<div class="ai-stat-badge"><span class="stat-count">' + countMap[cls] + '</span> ' + ANIMAL_NAMES_VI[cls] + '</div>';
+        }
+        document.getElementById('statsArea').innerHTML = statsHtml;
+
+        // Detail list
+        var detailHtml = '';
+        if(animals.length === 0){
+            detailHtml = '<div style="text-align:center;padding:20px;color:#999;"><i class="fas fa-search" style="font-size:2rem;margin-bottom:8px;display:block;color:#ddd;"></i>Không phát hiện động vật nào trong ảnh.<br><small>Thử tải ảnh khác với thú cưng rõ ràng hơn.</small></div>';
+        }
+        animals.forEach(function(a, i){
+            var pct = Math.round(a.score*100);
+            var confClass = pct >= 80 ? 'high' : pct >= 50 ? 'medium' : 'low';
+            var confText = pct >= 80 ? 'Cao' : pct >= 50 ? 'Trung bình' : 'Thấp';
+            var icon = ANIMAL_ICONS[a.class] || 'fa-paw';
+            var detail = ANIMAL_DETAILS[a.class] || {desc:'Động vật được phát hiện.'};
+            detailHtml += '<div class="ai-detail-item" data-index="' + i + '" data-class="' + a.class + '" onclick="selectAnimal(' + i + ',\'' + a.class + '\')">'
+                + '<div class="ai-detail-icon"><i class="fas ' + icon + '"></i></div>'
+                + '<div class="ai-detail-info"><h4>' + ANIMAL_NAMES_VI[a.class] + ' #' + (i+1) + '</h4>'
+                + '<p>' + detail.desc.substring(0, 80) + '...</p>'
+                + '</div>'
+                + '<span class="ai-confidence ' + confClass + '">' + pct + '% - ' + confText + '</span>'
+                + '</div>';
+        });
+        document.getElementById('detailList').innerHTML = detailHtml;
+        document.getElementById('detailExpanded').innerHTML = '';
+
+        // Auto-select first animal
+        if(animals.length > 0) {
+            window._detectedAnimals = animals;
+            selectAnimal(0, animals[0].class);
+        }
+
+        // Fetch related pets
+        if(animals.length > 0){
+            var uniqueAnimals = Object.keys(countMap);
+            fetch('/api/ai-recognition/related-pets', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({animals: uniqueAnimals})
+            })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                if(data.pets && data.pets.length > 0){
+                    document.getElementById('relatedPetsSection').style.display = 'block';
+                    var html = '';
+                    data.pets.forEach(function(p){
+                        var imgSrc = p.imageUrl ? (p.imageUrl.startsWith('http') ? p.imageUrl : '/uploads/pets/' + p.imageUrl) : '/images/pet-placeholder.jpg';
+                        var badgeHtml = '';
+                        if(p.listingType === 'SALE') badgeHtml = '<span class="ai-pet-badge sale">Bán</span>';
+                        else if(p.listingType === 'ADOPTION') badgeHtml = '<span class="ai-pet-badge adoption">Nhận nuôi</span>';
+                        var priceHtml = '';
+                        if(p.listingPrice && p.listingType === 'SALE') priceHtml = '<span class="ai-pet-price">' + formatVND(p.listingPrice) + '</span>';
+                        else if(p.listingType === 'ADOPTION') priceHtml = '<span class="ai-pet-price" style="color:#28a745;">Miễn phí</span>';
+                        html += '<a href="/pets/' + p.id + '" class="ai-pet-card">'
+                            + '<img src="' + imgSrc + '" alt="' + escHtml(p.name) + '">'
+                            + '<div class="ai-pet-card-body">'
+                            + '<h5>' + escHtml(p.name) + ' ' + badgeHtml + '</h5>'
+                            + '<p>' + escHtml(p.breed || p.type) + (p.age ? ' \u2022 ' + p.age + ' ' + (p.ageUnit||'') : '') + (p.gender ? ' \u2022 ' + p.gender : '') + '</p>'
+                            + priceHtml
+                            + '</div></a>';
+                    });
+                    document.getElementById('relatedPetsGrid').innerHTML = html;
+                }
+            }).catch(function(){});
+        }
+    }
+
+    // Select animal and show expanded detail
+    window.selectAnimal = function(index, cls) {
+        // Toggle active state on items
+        var items = document.querySelectorAll('.ai-detail-item');
+        items.forEach(function(item){ item.classList.remove('active'); });
+        var selected = document.querySelector('.ai-detail-item[data-index="' + index + '"]');
+        if(selected) selected.classList.add('active');
+
+        // Highlight bounding box
+        if(window._detectedAnimals) {
+            var img = document.getElementById('previewImg');
+            var animals = window._detectedAnimals;
+            var canvas = document.getElementById('detectionCanvas');
+            var scaleX = img.clientWidth / img.naturalWidth;
+            var scaleY = img.clientHeight / img.naturalHeight;
+            canvas.width = img.clientWidth;
+            canvas.height = img.clientHeight;
+            var ctx = canvas.getContext('2d');
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            var colors = ['#ff6b6b','#667eea','#28a745','#ff9800','#e91e63','#00bcd4','#9c27b0','#795548'];
+            animals.forEach(function(a, i){
+                var x = a.bbox[0]*scaleX, y = a.bbox[1]*scaleY;
+                var w = a.bbox[2]*scaleX, h = a.bbox[3]*scaleY;
+                var color = colors[i % colors.length];
+                var isSelected = (i === index);
+                ctx.strokeStyle = isSelected ? '#667eea' : 'rgba(150,150,150,0.4)';
+                ctx.lineWidth = isSelected ? 4 : 2;
+                ctx.strokeRect(x, y, w, h);
+                if(isSelected) {
+                    ctx.fillStyle = 'rgba(102,126,234,0.1)';
+                    ctx.fillRect(x, y, w, h);
+                }
+                var label = ANIMAL_NAMES_VI[a.class] + ' ' + Math.round(a.score*100) + '%';
+                ctx.font = 'bold 14px Be Vietnam Pro, sans-serif';
+                var tw = ctx.measureText(label).width + 12;
+                ctx.fillStyle = isSelected ? '#667eea' : 'rgba(150,150,150,0.5)';
+                ctx.fillRect(x, y - 26, tw, 24);
+                ctx.fillStyle = '#fff';
+                ctx.fillText(label, x + 6, y - 8);
+            });
+        }
+
+        // Build expanded detail panel
+        var detail = ANIMAL_DETAILS[cls] || {};
+        var icon = ANIMAL_ICONS[cls] || 'fa-paw';
+        var name = ANIMAL_NAMES_VI[cls] || cls;
+        var html = '<div class="ai-detail-expanded">'
+            + '<div class="ai-detail-expanded-header">'
+            + '<div class="exp-icon"><i class="fas ' + icon + '"></i></div>'
+            + '<div><h3>' + name + '</h3><p class="exp-subtitle">' + (detail.desc || '') + '</p></div>'
+            + '</div>'
+            + '<div class="ai-specs-grid">'
+            + '<div class="ai-spec-item"><i class="fas fa-weight-hanging"></i><div><div class="spec-label">Cân nặng</div><div class="spec-value">' + (detail.weight || 'Không rõ') + '</div></div></div>'
+            + '<div class="ai-spec-item"><i class="fas fa-heartbeat"></i><div><div class="spec-label">Tuổi thọ</div><div class="spec-value">' + (detail.lifespan || 'Không rõ') + '</div></div></div>'
+            + '<div class="ai-spec-item"><i class="fas fa-ruler-combined"></i><div><div class="spec-label">Kích thước</div><div class="spec-value">' + (detail.size || 'Không rõ') + '</div></div></div>'
+            + '<div class="ai-spec-item"><i class="fas fa-utensils"></i><div><div class="spec-label">Chế độ ăn</div><div class="spec-value">' + (detail.diet || 'Không rõ') + '</div></div></div>'
+            + '<div class="ai-spec-item"><i class="fas fa-globe-asia"></i><div><div class="spec-label">Nguồn gốc</div><div class="spec-value">' + (detail.origin || 'Không rõ') + '</div></div></div>'
+            + '<div class="ai-spec-item"><i class="fas fa-star"></i><div><div class="spec-label">Đặc điểm</div><div class="spec-value">' + (detail.characteristics || 'Không rõ') + '</div></div></div>'
+            + '</div>';
+        if(detail.breeds && detail.breeds.length > 0) {
+            html += '<div class="ai-breeds-section"><h5><i class="fas fa-tags" style="color:#667eea;margin-right:6px;"></i>Các giống phổ biến</h5><div class="ai-breed-tags">';
+            detail.breeds.forEach(function(b){ html += '<span class="ai-breed-tag">' + escHtml(b) + '</span>'; });
+            html += '</div></div>';
+        }
+        if(detail.tips) {
+            html += '<div class="ai-tips-box"><h5><i class="fas fa-lightbulb"></i> Mẹo chăm sóc</h5><p>' + detail.tips + '</p></div>';
+        }
+        html += '</div>';
+        document.getElementById('detailExpanded').innerHTML = html;
+        document.getElementById('detailExpanded').scrollIntoView({behavior:'smooth', block:'nearest'});
+    };
+
+    function formatVND(n){
+        return new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(n);
+    }
+    function escHtml(s){
+        if(!s) return '';
+        var d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+    }
+
+    // Init
+    loadModel();
+})();
+</script>
+</main>
+</body>
+</html>

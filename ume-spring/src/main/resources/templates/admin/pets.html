@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý thú cưng</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Danh sách thú cưng trong hệ thống</p>
+                </div>
+                <a th:href="@{/admin/pets/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm thú cưng</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <!-- Filter buttons -->
+            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                <a th:href="@{/admin/pets}" class="btn btn-sm"
+                   th:classappend="${filterStatus == null} ? 'btn-primary' : 'btn-outline'">Tất cả</a>
+                <a th:href="@{/admin/pets(status='PENDING')}" class="btn btn-sm"
+                   th:classappend="${filterStatus == 'PENDING'} ? 'btn-primary' : 'btn-outline'"
+                   style="position: relative;">
+                    Chờ duyệt
+                    <span th:if="${pendingPetCount != null and pendingPetCount > 0}"
+                          style="background: #ef4444; color: white; border-radius: 50%; min-width: 18px; height: 18px; font-size: 0.7rem; display: inline-flex; align-items: center; justify-content: center; margin-left: 4px;"
+                          th:text="${pendingPetCount}">0</span>
+                </a>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách thú cưng</span>
+                    <span style="font-size: 0.8rem; color: #6b7280; font-weight: 400;" th:text="'Tổng: ' + ${pets.totalElements} + ' thú cưng'"></span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Tên</th>
+                                <th>Loại</th>
+                                <th>Giống</th>
+                                <th>Tuổi</th>
+                                <th>Chủ sở hữu</th>
+                                <th>Loại tin</th>
+                                <th>Duyệt</th>
+                                <th>Giá</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="pet : ${pets.content}">
+                                <td>
+                                    <img th:if="${pet.imageUrl != null}" th:src="${pet.imageUrl}" alt="" style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;">
+                                    <span th:unless="${pet.imageUrl != null}" style="display: inline-flex; width: 50px; height: 50px; background: #fef3c7; color: #d97706; border-radius: 8px; align-items: center; justify-content: center;"><i class="fas fa-paw"></i></span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/admin/pets/{id}(id=${pet.id})}" th:text="${pet.name}" style="font-weight: 600; color: var(--dark); text-decoration: none;"></a>
+                                </td>
+                                <td th:text="${pet.type ?: '-'}" style="font-size: 0.88rem;"></td>
+                                <td th:text="${pet.breed ?: '-'}" style="font-size: 0.88rem;"></td>
+                                <td>
+                                    <span th:if="${pet.age != null}" th:text="${pet.age} + ' ' + (${pet.ageUnit ?: 'tháng'})"></span>
+                                    <span th:unless="${pet.age != null}">-</span>
+                                </td>
+                                <td th:text="${pet.owner != null} ? ${pet.owner.fullName} : 'Không có'" style="font-size: 0.88rem;"></td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${pet.listingType.name() == 'SALE'} ? 'apt-badge-blue' : (${pet.listingType.name() == 'ADOPTION'} ? 'apt-badge-green' : 'apt-badge-gray')"
+                                          th:text="${pet.listingType.name() == 'SALE'} ? 'Bán' : (${pet.listingType.name() == 'ADOPTION'} ? 'Cho nhận' : 'Không')"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'PENDING'}" class="apt-badge" style="background: #fbbf24; color: #92400e;">Chờ duyệt</span>
+                                    <span th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'APPROVED'}" class="apt-badge apt-badge-green">Đã duyệt</span>
+                                    <span th:if="${pet.listingStatus != null and pet.listingStatus.name() == 'REJECTED'}" class="apt-badge apt-badge-red">Từ chối</span>
+                                    <span th:if="${pet.listingStatus == null or pet.listingStatus.name() == 'NONE'}" class="apt-badge apt-badge-gray">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${pet.listingPrice != null}" th:text="${pet.formattedPrice} + 'đ'" style="font-weight: 600; color: #dc2626;"></span>
+                                    <span th:unless="${pet.listingPrice != null}">-</span>
+                                </td>
+                                <td>
+                                    <span th:if="${pet.active}" class="apt-badge apt-badge-green">Hiển thị</span>
+                                    <span th:unless="${pet.active}" class="apt-badge apt-badge-red">Ẩn</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/pets/{id}(id=${pet.id})}" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></a>
+                                        <a th:href="@{/admin/pets/{id}/edit(id=${pet.id})}" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                                        <form th:action="@{/admin/pets/{id}/delete(id=${pet.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa thú cưng này?')">
+                                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${pets.totalElements == 0}">
+                                <td colspan="11" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-paw" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có thú cưng nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div th:if="${pets.totalPages > 1}" style="display: flex; justify-content: center; gap: 6px; margin-top: 16px;">
+                    <a th:each="i : ${#numbers.sequence(0, pets.totalPages - 1)}"
+                       th:href="@{/admin/pets(page=${i})}"
+                       th:text="${i + 1}"
+                       class="btn btn-sm"
+                       th:classappend="${i == pets.number} ? 'btn-primary' : 'btn-outline'"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

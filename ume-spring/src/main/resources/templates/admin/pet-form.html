@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title th:text="${pet.id != null} ? 'Sửa thú cưng' : 'Thêm thú cưng'">Thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;" th:text="${pet.id != null} ? 'Sửa thú cưng' : 'Thêm thú cưng'"></h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;" th:text="${pet.id != null} ? 'Cập nhật thông tin thú cưng' : 'Thêm thú cưng mới vào hệ thống'"></p>
+                </div>
+                <a th:href="@{/admin/pets}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <div class="admin-card">
+                <form th:action="${pet.id != null} ? @{/admin/pets/{id}/edit(id=${pet.id})} : @{/admin/pets/add}" method="post" enctype="multipart/form-data">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label>Tên <span style="color: red;">*</span></label>
+                            <input type="text" name="name" class="form-control" th:value="${pet.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Loại</label>
+                            <select name="type" class="form-control">
+                                <option value="Chó" th:selected="${pet.type == 'Chó'}">Chó</option>
+                                <option value="Mèo" th:selected="${pet.type == 'Mèo'}">Mèo</option>
+                                <option value="Khác" th:selected="${pet.type != 'Chó' and pet.type != 'Mèo'}">Khác</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Giống</label>
+                            <input type="text" name="breed" class="form-control" th:value="${pet.breed}">
+                        </div>
+                        <div class="form-group">
+                            <label>Giới tính</label>
+                            <select name="gender" class="form-control">
+                                <option value="Đực" th:selected="${pet.gender == 'Đực'}">Đực</option>
+                                <option value="Cái" th:selected="${pet.gender == 'Cái'}">Cái</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tuổi</label>
+                            <input type="number" name="age" class="form-control" th:value="${pet.age}">
+                        </div>
+                        <div class="form-group">
+                            <label>Đơn vị tuổi</label>
+                            <select name="ageUnit" class="form-control">
+                                <option value="tháng" th:selected="${pet.ageUnit == 'tháng' or pet.ageUnit == null}">Tháng</option>
+                                <option value="năm" th:selected="${pet.ageUnit == 'năm'}">Năm</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cân nặng (kg)</label>
+                            <input type="number" step="0.1" name="weight" class="form-control" th:value="${pet.weight}">
+                        </div>
+                        <div class="form-group">
+                            <label>Màu sắc</label>
+                            <input type="text" name="color" class="form-control" th:value="${pet.color}">
+                        </div>
+                        <div class="form-group">
+                            <label>Nguồn gốc</label>
+                            <input type="text" name="origin" class="form-control" th:value="${pet.origin}">
+                        </div>
+                        <div class="form-group">
+                            <label>Chủ sở hữu</label>
+                            <select name="ownerId" class="form-control">
+                                <option value="">-- Không có --</option>
+                                <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.fullName} + ' (' + ${u.email} + ')'" th:selected="${pet.owner != null and pet.owner.id == u.id}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Loại đăng</label>
+                            <select name="listingType" class="form-control">
+                                <option value="NONE" th:selected="${pet.listingType == null or pet.listingType.name() == 'NONE'}">Không đăng</option>
+                                <option value="SALE" th:selected="${pet.listingType != null and pet.listingType.name() == 'SALE'}">Bán</option>
+                                <option value="ADOPTION" th:selected="${pet.listingType != null and pet.listingType.name() == 'ADOPTION'}">Cho nhận nuôi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Giá bán (VNĐ)</label>
+                            <input type="number" name="listingPrice" class="form-control" th:value="${pet.listingPrice}">
+                        </div>
+                        <div class="form-group">
+                            <label>Giá gốc (VNĐ)</label>
+                            <input type="number" name="originalPrice" class="form-control" th:value="${pet.originalPrice}">
+                        </div>
+                        <div class="form-group">
+                            <label>Ảnh</label>
+                            <input type="file" name="imageFile" class="form-control" accept="image/*">
+                            <img th:if="${pet.imageUrl != null}" th:src="${pet.imageUrl}" alt="" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-top: 8px;">
+                        </div>
+                        <div class="form-group" style="display: flex; gap: 20px; align-items: center; padding-top: 24px;">
+                            <label style="display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" name="vaccinated" th:checked="${pet.vaccinated}"> Đã tiêm phòng
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" name="neutered" th:checked="${pet.neutered}"> Đã triệt sản
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" name="featured" th:checked="${pet.featured}"> Nổi bật
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" name="active" th:checked="${pet.active}"> Hiển thị
+                            </label>
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>Ghi chú sức khỏe</label>
+                            <textarea name="healthNotes" class="form-control" rows="2" th:text="${pet.healthNotes}"></textarea>
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>Mô tả</label>
+                            <textarea name="description" class="form-control" rows="3" th:text="${pet.description}"></textarea>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Lưu</button>
+                        <a th:href="@{/admin/pets}" class="btn btn-outline">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

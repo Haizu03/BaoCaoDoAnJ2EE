@@ -1,0 +1,68 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title th:text="${category.id != null} ? 'Sửa danh mục' : 'Thêm danh mục'">Danh mục</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <p style="color: #9ca3af; font-size: 0.8rem; margin: 0 0 2px;"><a th:href="@{/admin/categories}" style="color: #7c3aed; text-decoration: none;">Danh mục</a> / <span th:text="${category.id != null} ? 'Sửa danh mục' : 'Thêm mới'">Form</span></p>
+                    <h1 style="margin: 0;" th:text="${category.id != null} ? 'Sửa danh mục' : 'Thêm danh mục mới'">Thêm danh mục</h1>
+                </div>
+                <a th:href="@{/admin/categories}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <div class="admin-card">
+                <form th:action="${category.id != null} ? @{/admin/categories/{id}/edit(id=${category.id})} : @{/admin/categories/add}"
+                      method="post">
+
+                    <div class="form-group">
+                        <label>Tên danh mục <span style="color: #dc2626;">*</span></label>
+                        <input type="text" name="name" class="form-control" th:value="${category.name}" required placeholder="VD: Thức ăn, Phụ kiện...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mô tả danh mục</label>
+                        <textarea name="description" class="form-control" rows="3" th:text="${category.description}" placeholder="Mô tả ngắn về danh mục..."></textarea>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label>Danh mục cha</label>
+                            <select name="parentId" class="form-control">
+                                <option value="">-- Không có (danh mục gốc) --</option>
+                                <option th:each="p : ${parentCategories}" th:value="${p.id}" th:text="${p.name}"
+                                        th:selected="${category.parentCategory != null and category.parentCategory.id == p.id}">Parent</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Thứ tự hiển thị</label>
+                            <input type="number" name="displayOrder" class="form-control" th:value="${category.displayOrder != null ? category.displayOrder : 0}" min="0" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div style="padding: 16px; background: #faf8ff; border-radius: 8px; margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.9rem;">
+                            <input type="checkbox" name="isActive" th:checked="${category.active}">
+                            <i class="fas fa-eye" style="color: #7c3aed;"></i> Hiển thị danh mục này
+                        </label>
+                    </div>
+
+                    <div style="display: flex; gap: 12px;">
+                        <button type="submit" class="btn btn-primary">
+                            <i th:classappend="${category.id != null} ? 'fa-save' : 'fa-plus'" class="fas"></i>
+                            <span th:text="${category.id != null} ? ' Cập nhật' : ' Thêm danh mục'">Thêm</span>
+                        </button>
+                        <a th:href="@{/admin/categories}" class="btn btn-outline">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

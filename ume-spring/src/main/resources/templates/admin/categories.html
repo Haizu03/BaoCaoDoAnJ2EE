@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý danh mục</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý danh mục</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Danh mục sản phẩm và dịch vụ</p>
+                </div>
+                <a th:href="@{/admin/categories/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm danh mục</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách danh mục</span>
+                    <div style="display: flex; gap: 8px;">
+                        <a th:href="@{/admin/products}" class="admin-link-gray">Sản phẩm &rarr;</a>
+                        <a th:href="@{/admin/services}" class="admin-link-gray" style="margin-left: 8px;">Dịch vụ &rarr;</a>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Tên danh mục</th>
+                                <th>Slug</th>
+                                <th>Danh mục cha</th>
+                                <th>Thứ tự</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cat : ${categories}">
+                                <td style="font-weight: 600;" th:text="${cat.name}">Danh mục</td>
+                                <td style="font-size: 0.82rem; color: #9ca3af; font-family: monospace;" th:text="${cat.slug}">slug</td>
+                                <td style="font-size: 0.85rem; color: #6b7280;" th:text="${cat.parentCategory != null} ? ${cat.parentCategory.name} : '-'">-</td>
+                                <td style="text-align: center; color: #6b7280;" th:text="${cat.displayOrder}">0</td>
+                                <td>
+                                    <span th:if="${cat.isActive}" class="apt-badge apt-badge-green">Hiển thị</span>
+                                    <span th:unless="${cat.isActive}" class="apt-badge apt-badge-red">Ẩn</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/categories/{id}/edit(id=${cat.id})}" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                                        <form th:action="@{/admin/categories/{id}/delete(id=${cat.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa danh mục này?')">
+                                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(categories)}">
+                                <td colspan="6" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-tags" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có danh mục nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

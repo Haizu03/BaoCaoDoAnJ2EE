@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý đơn hàng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý đơn hàng</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Theo dõi và xử lý đơn hàng</p>
+                </div>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="admin-card" style="margin-bottom: 16px;">
+                <form th:action="@{/admin/orders}" method="get" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 180px;">
+                        <label style="font-size: 0.8rem; color: #6b7280; display: block; margin-bottom: 4px;">Tìm mã đơn / khách hàng</label>
+                        <input type="text" name="search" class="form-control" placeholder="ORD-001, tên khách hàng..." th:value="${search}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.8rem; color: #6b7280; display: block; margin-bottom: 4px;">Trạng thái</label>
+                        <select name="status" class="form-control" style="width: 160px;">
+                            <option value="">Tất cả</option>
+                            <option value="PENDING" th:selected="${status == 'PENDING'}">Chờ xử lý</option>
+                            <option value="CONFIRMED" th:selected="${status == 'CONFIRMED'}">Xác nhận</option>
+                            <option value="PROCESSING" th:selected="${status == 'PROCESSING'}">Đang xử lý</option>
+                            <option value="SHIPPING" th:selected="${status == 'SHIPPING'}">Đang giao</option>
+                            <option value="COMPLETED" th:selected="${status == 'COMPLETED'}">Hoàn thành</option>
+                            <option value="CANCELLED" th:selected="${status == 'CANCELLED'}">Hủy</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Tìm</button>
+                    <a th:href="@{/admin/orders}" class="btn btn-outline">Đặt lại</a>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách đơn hàng</span>
+                    <a th:href="@{/admin/dashboard}" class="admin-link-gray">Xem bảng tổng hợp &rarr;</a>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Mã đơn</th>
+                                <th>Khách hàng</th>
+                                <th>Sản phẩm</th>
+                                <th>Tổng tiền</th>
+                                <th>Thanh toán</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${orders}">
+                                <td style="font-weight: 600; color: #7c3aed;" th:text="${order.orderCode}">ORD-001</td>
+                                <td>
+                                    <a th:href="@{/admin/users/{id}(id=${order.customer.id})}" th:text="${order.customer.fullName}" style="color: var(--dark); text-decoration: none; font-weight: 500;">Khách hàng</a>
+                                </td>
+                                <td th:text="${order.items.size()} + ' sản phẩm'" style="color: #6b7280;">0 SP</td>
+                                <td style="font-weight: 700; color: #7c3aed;" th:text="${order.formattedTotal}">0đ</td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${order.paymentStatus.name() == 'PAID' ? 'apt-badge-green' : (order.paymentStatus.name() == 'REFUNDED' ? 'apt-badge-orange' : 'apt-badge-yellow')}"
+                                          th:text="${order.paymentStatus.name() == 'PAID' ? 'Đã TT' : (order.paymentStatus.name() == 'REFUNDED' ? 'Hoàn tiền' : 'Chưa TT')}">UNPAID</span>
+                                </td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${order.status.name() == 'COMPLETED' ? 'apt-badge-green' : (order.status.name() == 'CANCELLED' ? 'apt-badge-red' : (order.status.name() == 'SHIPPING' ? 'apt-badge-blue' : (order.status.name() == 'PROCESSING' ? 'apt-badge-orange' : (order.status.name() == 'CONFIRMED' ? 'apt-badge-blue' : 'apt-badge-yellow'))))}"
+                                          th:text="${order.status.name() == 'PENDING' ? 'Chờ xử lý' : (order.status.name() == 'CONFIRMED' ? 'Xác nhận' : (order.status.name() == 'PROCESSING' ? 'Đang xử lý' : (order.status.name() == 'SHIPPING' ? 'Đang giao' : (order.status.name() == 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy'))))}">PENDING</span>
+                                </td>
+                                <td th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy')}" style="font-size: 0.85rem; color: #6b7280;">01/01/2024</td>
+                                <td><a th:href="@{/admin/orders/{id}(id=${order.id})}" class="btn btn-outline btn-sm"><i class="fas fa-eye"></i> Chi tiết</a></td>
+                            </tr>
+                            <tr th:if="${orders.isEmpty()}">
+                                <td colspan="8" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-shopping-bag" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có đơn hàng nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý liên hệ</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý liên hệ</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Tin nhắn từ khách hàng</p>
+                </div>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách liên hệ</span>
+                    <span style="font-size: 0.8rem; color: #6b7280; font-weight: 400;" th:text="'Tổng: ' + ${contacts.size()} + ' liên hệ'"></span>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Họ tên</th>
+                                <th>Email</th>
+                                <th>SĐT</th>
+                                <th>Chủ đề</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày gửi</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${contacts}" th:style="${c.status.name() == 'NEW'} ? 'background: #fefce8;' : ''">
+                                <td style="font-weight: 600;" th:text="${c.fullName}">Tên</td>
+                                <td th:text="${c.email ?: '-'}" style="font-size: 0.88rem; color: #6b7280;"></td>
+                                <td th:text="${c.phone ?: '-'}" style="font-size: 0.88rem;"></td>
+                                <td th:text="${c.subject ?: '-'}" style="font-size: 0.88rem; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${c.status.name() == 'NEW'} ? 'apt-badge-yellow' : (${c.status.name() == 'READ'} ? 'apt-badge-blue' : (${c.status.name() == 'REPLIED'} ? 'apt-badge-green' : 'apt-badge-gray'))"
+                                          th:text="${c.status.name() == 'NEW'} ? 'Mới' : (${c.status.name() == 'READ'} ? 'Đã xem' : (${c.status.name() == 'REPLIED'} ? 'Đã trả lời' : 'Đóng'))"></span>
+                                </td>
+                                <td th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm')}" style="font-size: 0.85rem; color: #6b7280;"></td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/contacts/{id}(id=${c.id})}" class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></a>
+                                        <form th:action="@{/admin/contacts/{id}/delete(id=${c.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa liên hệ này?')">
+                                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(contacts)}">
+                                <td colspan="7" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-headset" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có liên hệ nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

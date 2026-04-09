@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Báo cáo thống kê</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Báo cáo thống kê</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Tổng quan hoạt động kinh doanh</p>
+                </div>
+            </div>
+
+            <!-- Main KPI Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                <div class="admin-card" style="text-align: center; padding: 24px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #7c3aed;" th:text="${totalRevenue != null ? #numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT') : '0'}">0</div>
+                    <div style="color: #6b7280; font-size: 0.85rem; margin-top: 4px;">Tổng doanh thu (VNĐ)</div>
+                    <div style="margin-top: 8px;"><i class="fas fa-money-bill-wave" style="font-size: 1.3rem; color: #a78bfa;"></i></div>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 24px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #2563eb;" th:text="${totalOrders}">0</div>
+                    <div style="color: #6b7280; font-size: 0.85rem; margin-top: 4px;">Tổng đơn hàng</div>
+                    <div style="margin-top: 8px;"><i class="fas fa-receipt" style="font-size: 1.3rem; color: #93c5fd;"></i></div>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 24px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #16a34a;" th:text="${totalAppointments}">0</div>
+                    <div style="color: #6b7280; font-size: 0.85rem; margin-top: 4px;">Tổng lịch hẹn</div>
+                    <div style="margin-top: 8px;"><i class="fas fa-calendar-check" style="font-size: 1.3rem; color: #86efac;"></i></div>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 24px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #ea580c;" th:text="${totalProducts}">0</div>
+                    <div style="color: #6b7280; font-size: 0.85rem; margin-top: 4px;">Tổng sản phẩm</div>
+                    <div style="margin-top: 8px;"><i class="fas fa-box" style="font-size: 1.3rem; color: #fdba74;"></i></div>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 24px;">
+                    <div style="font-size: 2rem; font-weight: 800; color: #0891b2;" th:text="${totalUsers}">0</div>
+                    <div style="color: #6b7280; font-size: 0.85rem; margin-top: 4px;">Tổng người dùng</div>
+                    <div style="margin-top: 8px;"><i class="fas fa-users" style="font-size: 1.3rem; color: #67e8f9;"></i></div>
+                </div>
+            </div>
+
+            <!-- Secondary Stats -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px;">
+                <div class="admin-card" style="text-align: center; padding: 16px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #d97706;" th:text="${totalPets}">0</div>
+                    <div style="color: #6b7280; font-size: 0.8rem;">Thú cưng</div>
+                    <i class="fas fa-paw" style="color: #fbbf24; margin-top: 4px;"></i>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 16px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #dc2626;" th:text="${totalServices}">0</div>
+                    <div style="color: #6b7280; font-size: 0.8rem;">Dịch vụ</div>
+                    <i class="fas fa-concierge-bell" style="color: #f87171; margin-top: 4px;"></i>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 16px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #059669;" th:text="${totalStaff}">0</div>
+                    <div style="color: #6b7280; font-size: 0.8rem;">Nhân viên</div>
+                    <i class="fas fa-user-tie" style="color: #34d399; margin-top: 4px;"></i>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 16px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #7c3aed;" th:text="${totalReviews}">0</div>
+                    <div style="color: #6b7280; font-size: 0.8rem;">Đánh giá</div>
+                    <i class="fas fa-star" style="color: #a78bfa; margin-top: 4px;"></i>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 16px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #be185d;" th:text="${totalPromotions}">0</div>
+                    <div style="color: #6b7280; font-size: 0.8rem;">Khuyến mãi</div>
+                    <i class="fas fa-gift" style="color: #f472b6; margin-top: 4px;"></i>
+                </div>
+                <div class="admin-card" style="text-align: center; padding: 16px;">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: #4338ca;" th:text="${totalContacts}">0</div>
+                    <div style="color: #6b7280; font-size: 0.8rem;">Liên hệ</div>
+                    <i class="fas fa-headset" style="color: #818cf8; margin-top: 4px;"></i>
+                </div>
+            </div>
+
+            <!-- Order & Appointment breakdown -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div class="admin-card">
+                    <div class="admin-card-title-row"><span><i class="fas fa-shopping-cart"></i> Trạng thái đơn hàng</span></div>
+                    <table class="admin-table" style="width: 100%;">
+                        <tbody>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-yellow">Chờ xử lý</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${ordPending}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-blue">Đã xác nhận</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${ordConfirmed}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge" style="background: #ede9fe; color: #7c3aed;">Đang xử lý</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${ordProcessing}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge" style="background: #fff7ed; color: #ea580c;">Đang giao</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${ordShipping}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-green">Hoàn thành</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${ordCompleted}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-red">Đã hủy</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${ordCancelled}">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="admin-card">
+                    <div class="admin-card-title-row"><span><i class="fas fa-calendar-alt"></i> Trạng thái lịch hẹn</span></div>
+                    <table class="admin-table" style="width: 100%;">
+                        <tbody>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-yellow">Chờ xác nhận</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${aptPending}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-blue">Đã xác nhận</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${aptConfirmed}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-green">Hoàn thành</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${aptCompleted}">0</td>
+                            </tr>
+                            <tr>
+                                <td><span class="apt-badge apt-badge-red">Đã hủy</span></td>
+                                <td style="text-align: right; font-weight: 700;" th:text="${aptCancelled}">0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="admin-card">
+                <div class="admin-card-title-row"><span><i class="fas fa-history"></i> Đơn hàng gần đây</span></div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Khách hàng</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="o : ${recentOrders}">
+                                <td style="font-weight: 600;" th:text="${o.id}"></td>
+                                <td th:text="${o.customer != null ? o.customer.fullName : o.shippingName}"></td>
+                                <td style="font-weight: 600; color: #dc2626;" th:text="${#numbers.formatDecimal(o.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'"></td>
+                                <td>
+                                    <span class="apt-badge"
+                                          th:classappend="${o.status.name() == 'COMPLETED'} ? 'apt-badge-green' : (${o.status.name() == 'CANCELLED'} ? 'apt-badge-red' : (${o.status.name() == 'PENDING'} ? 'apt-badge-yellow' : 'apt-badge-blue'))"
+                                          th:text="${o.status.name() == 'PENDING'} ? 'Chờ' : (${o.status.name() == 'CONFIRMED'} ? 'Xác nhận' : (${o.status.name() == 'PROCESSING'} ? 'Xử lý' : (${o.status.name() == 'SHIPPING'} ? 'Giao' : (${o.status.name() == 'COMPLETED'} ? 'Xong' : 'Hủy'))))"></span>
+                                </td>
+                                <td style="font-size: 0.85rem; color: #6b7280;" th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                <td colspan="5" style="text-align: center; padding: 20px; color: #9ca3af;">Chưa có đơn hàng nào</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="admin-card" style="margin-top: 16px;">
+                <div class="admin-card-title-row"><span><i class="fas fa-link"></i> Truy cập nhanh</span></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px;">
+                    <a th:href="@{/admin/orders}" class="btn btn-outline"><i class="fas fa-receipt"></i> Đơn hàng</a>
+                    <a th:href="@{/admin/appointments}" class="btn btn-outline"><i class="fas fa-calendar"></i> Lịch hẹn</a>
+                    <a th:href="@{/admin/products}" class="btn btn-outline"><i class="fas fa-box"></i> Sản phẩm</a>
+                    <a th:href="@{/admin/pets}" class="btn btn-outline"><i class="fas fa-paw"></i> Thú cưng</a>
+                    <a th:href="@{/admin/services}" class="btn btn-outline"><i class="fas fa-concierge-bell"></i> Dịch vụ</a>
+                    <a th:href="@{/admin/users}" class="btn btn-outline"><i class="fas fa-users"></i> Người dùng</a>
+                    <a th:href="@{/admin/promotions}" class="btn btn-outline"><i class="fas fa-gift"></i> Khuyến mãi</a>
+                    <a th:href="@{/admin/contacts}" class="btn btn-outline"><i class="fas fa-headset"></i> Liên hệ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

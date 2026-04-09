@@ -1,0 +1,361 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Hồ sơ cá nhân</title></head>
+<body>
+<main layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>👤 Hồ sơ cá nhân</h1>
+        <p>Quản lý thông tin tài khoản của bạn</p>
+    </div>
+
+    <div class="container" style="padding-top: 36px; padding-bottom: 56px;">
+        <div class="profile-layout">
+
+            <!-- ===== LEFT SIDEBAR ===== -->
+            <div class="profile-sidebar">
+                <div class="card" style="padding: 28px; text-align:center;">
+                    <!-- Avatar -->
+                    <div style="position:relative; display:inline-block; margin-bottom:14px;">
+                        <div class="avatar-upload-wrap" id="avatarWrap" style="margin:0 auto;">
+                            <img th:if="${currentUser.avatarUrl != null}"
+                                 th:src="${currentUser.avatarUrl}"
+                                 class="avatar-upload-img" id="avatarPreview" alt="Avatar">
+                            <div th:if="${currentUser.avatarUrl == null}" class="avatar-upload-placeholder" id="avatarPlaceholder">
+                                <span th:text="${currentUser.fullName.substring(0,1).toUpperCase()}">A</span>
+                            </div>
+                            <div class="avatar-upload-overlay" onclick="document.getElementById('avatarInput').click()">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+                        <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" id="avatarForm">
+                            <input type="file" id="avatarInput" name="avatar" accept="image/*"
+                                   style="display:none;" onchange="previewAndSubmit(this)">
+                        </form>
+                        <!-- Edit badge -->
+                        <button onclick="document.getElementById('avatarInput').click()"
+                                style="position:absolute;bottom:4px;right:4px;width:26px;height:26px;border-radius:50%;background:var(--primary);color:white;border:2px solid white;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.7rem;">
+                            <i class="fas fa-pencil-alt"></i>
+                        </button>
+                    </div>
+
+                    <!-- Name & Email -->
+                    <div style="font-size:1.05rem; font-weight:700; margin-bottom:4px;" th:text="${currentUser.fullName}">Admin UME</div>
+                    <div style="font-size:0.85rem; color:var(--gray); margin-bottom:10px;" th:text="${currentUser.email}">admin@ume.com</div>
+
+                    <!-- Role Badge -->
+                    <span class="profile-role-badge" th:text="${currentUser.getRoleDisplay()}">Khách hàng</span>
+
+                    <!-- Join Date -->
+                    <div style="margin-top:14px; font-size:0.82rem; color:var(--gray);">
+                        <i class="fas fa-calendar-alt" style="color:var(--primary);"></i>
+                        Tham gia:
+                        <span th:if="${currentUser.createdAt != null}"
+                              th:text="${#temporals.format(currentUser.createdAt, 'dd/MM/yyyy')}">19/02/2026</span>
+                        <span th:if="${currentUser.createdAt == null}">—</span>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <span class="profile-stat-num" th:text="${orderCount}">0</span>
+                            <span class="profile-stat-label">Đơn hàng</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="profile-stat-num" th:text="${appointmentCount}">0</span>
+                            <span class="profile-stat-label">Lịch hẹn</span>
+                        </div>
+                        <div class="profile-stat">
+                            <span class="profile-stat-num" th:text="${petCount}">0</span>
+                            <span class="profile-stat-label">Thú cưng</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== RIGHT CONTENT ===== -->
+            <div class="profile-content">
+
+                <!-- Tab Navigation -->
+                <div class="profile-tabs">
+                    <a th:href="@{/profile(tab='info')}" class="profile-tab"
+                       th:classappend="${activeTab == 'info'} ? 'active'">
+                        <i class="fas fa-user"></i> Thông tin
+                    </a>
+                    <a th:href="@{/profile(tab='password')}" class="profile-tab"
+                       th:classappend="${activeTab == 'password'} ? 'active'">
+                        <i class="fas fa-lock"></i> Đổi mật khẩu
+                    </a>
+                    <a th:href="@{/profile(tab='orders')}" class="profile-tab"
+                       th:classappend="${activeTab == 'orders'} ? 'active'">
+                        <i class="fas fa-shopping-bag"></i> Đơn hàng
+                        <span class="profile-tab-badge" th:if="${orderCount > 0}" th:text="${orderCount}">0</span>
+                    </a>
+                    <a th:href="@{/profile(tab='appointments')}" class="profile-tab"
+                       th:classappend="${activeTab == 'appointments'} ? 'active'">
+                        <i class="fas fa-calendar-alt"></i> Lịch hẹn
+                    </a>
+                    <a th:href="@{/profile(tab='pets')}" class="profile-tab"
+                       th:classappend="${activeTab == 'pets'} ? 'active'">
+                        <i class="fas fa-paw"></i> Thú cưng
+                        <span class="profile-tab-badge" th:if="${petCount > 0}" th:text="${petCount}">0</span>
+                    </a>
+                    <a th:href="@{/profile(tab='contacts')}" class="profile-tab"
+                       th:classappend="${activeTab == 'contacts'} ? 'active'">
+                        <i class="fas fa-envelope"></i> Liên hệ
+                    </a>
+                </div>
+
+                <div class="card" style="padding: 28px;">
+
+                    <!-- ===== TAB: Thông tin ===== -->
+                    <div th:if="${activeTab == 'info'}">
+                        <h3 style="font-size:1rem; font-weight:700; margin-bottom:20px;">
+                            ✏️ Chỉnh sửa thông tin
+                        </h3>
+                        <form th:action="@{/profile}" method="post">
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label>Họ và tên <span style="color:var(--danger);">*</span></label>
+                                    <input type="text" name="fullName" class="form-control" th:value="${currentUser.fullName}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" class="form-control" th:value="${currentUser.email}" disabled
+                                           style="background:var(--light); color:var(--gray);">
+                                    <small style="color:var(--gray); font-size:0.78rem;">Email không thể thay đổi</small>
+                                </div>
+                                <div class="form-group">
+                                    <label>Số điện thoại</label>
+                                    <input type="tel" name="phoneNumber" class="form-control" th:value="${currentUser.phoneNumber}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Giới tính</label>
+                                    <select name="gender" class="form-control">
+                                        <option value="">Chọn giới tính</option>
+                                        <option value="male" th:selected="${currentUser.gender == 'male'}">Nam</option>
+                                        <option value="female" th:selected="${currentUser.gender == 'female'}">Nữ</option>
+                                        <option value="other" th:selected="${currentUser.gender == 'other'}">Khác</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Ngày sinh</label>
+                                    <input type="date" name="dateOfBirth" class="form-control" th:value="${currentUser.dateOfBirth}">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Địa chỉ</label>
+                                <textarea name="addressStreet" class="form-control" rows="3"
+                                          placeholder="Số nhà, đường, phường, quận, thành phố..."
+                                          th:text="${currentUser.addressStreet}"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu thay đổi
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- ===== TAB: Đổi mật khẩu ===== -->
+                    <div th:if="${activeTab == 'password'}">
+                        <h3 style="font-size:1rem; font-weight:700; margin-bottom:20px;">
+                            🔒 Đổi mật khẩu
+                        </h3>
+                        <form th:action="@{/change-password}" method="post" style="max-width:420px;">
+                            <div class="form-group">
+                                <label>Mật khẩu hiện tại</label>
+                                <input type="password" name="currentPassword" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Mật khẩu mới</label>
+                                <input type="password" name="newPassword" class="form-control" required minlength="6">
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-key"></i> Đổi mật khẩu
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- ===== TAB: Đơn hàng ===== -->
+                    <div th:if="${activeTab == 'orders'}">
+                        <div class="flex-between" style="margin-bottom:20px;">
+                            <h3 style="font-size:1rem; font-weight:700; margin:0;">🛍️ Đơn hàng của tôi</h3>
+                            <a th:href="@{/products}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-shopping-bag"></i> Mua sắm thêm
+                            </a>
+                        </div>
+                        <div th:if="${!orders.isEmpty()}">
+                            <div class="card" th:each="order : ${orders}"
+                                 style="padding: 16px; margin-bottom: 12px; border: 1px solid var(--gray-light);">
+                                <div class="flex-between mb-1">
+                                    <div>
+                                        <strong th:text="'Đơn #' + ${order.orderCode}">ORD-001</strong>
+                                        <span class="text-gray" style="margin-left:10px; font-size:0.82rem;"
+                                              th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                                    </div>
+                                    <span class="badge" th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
+                                          th:text="${order.status.name()}">PENDING</span>
+                                </div>
+                                <div class="flex-between">
+                                    <span class="price-red" th:text="${order.formattedTotal}">0đ</span>
+                                    <a th:href="@{/my-orders/{id}(id=${order.id})}" class="btn btn-outline btn-sm">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center" th:if="${orders.isEmpty()}" style="padding: 32px 0;">
+                            <p class="text-gray">Bạn chưa có đơn hàng nào.</p>
+                            <a th:href="@{/products}" class="btn btn-primary btn-sm" style="margin-top:12px;">Mua sắm ngay</a>
+                        </div>
+                    </div>
+
+                    <!-- ===== TAB: Lịch hẹn ===== -->
+                    <div th:if="${activeTab == 'appointments'}">
+                        <div class="flex-between" style="margin-bottom:20px;">
+                            <h3 style="font-size:1rem; font-weight:700; margin:0;">📅 Lịch hẹn của tôi</h3>
+                            <a th:href="@{/booking}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-calendar-plus"></i> Đặt lịch mới
+                            </a>
+                        </div>
+                        <div th:if="${!appointments.isEmpty()}">
+                            <div class="card" th:each="apt : ${appointments}"
+                                 style="padding: 16px; margin-bottom: 12px; border: 1px solid var(--gray-light);">
+                                <div class="flex-between mb-1">
+                                    <div>
+                                        <strong th:text="'Lịch #' + ${apt.appointmentCode}">APT-001</strong>
+                                        <span class="badge" th:classappend="'badge-' + ${apt.status.name().toLowerCase()}"
+                                              style="margin-left:8px;" th:text="${apt.status.name()}">PENDING</span>
+                                    </div>
+                                    <span style="font-size:0.82rem; color:var(--gray);">
+                                        <i class="fas fa-calendar"></i>
+                                        <span th:text="${#temporals.format(apt.appointmentDate, 'dd/MM/yyyy')}">01/01/2024</span>
+                                        &nbsp;<i class="fas fa-clock"></i>
+                                        <span th:text="${apt.startTime}">09:00</span>
+                                    </span>
+                                </div>
+                                <div class="flex-between">
+                                    <span class="price-red" th:if="${apt.totalAmount != null}"
+                                          th:text="${#numbers.formatDecimal(apt.totalAmount, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                                    <a th:href="@{/my-appointments/{id}(id=${apt.id})}" class="btn btn-outline btn-sm">Chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center" th:if="${appointments.isEmpty()}" style="padding: 32px 0;">
+                            <p class="text-gray">Bạn chưa có lịch hẹn nào.</p>
+                            <a th:href="@{/booking}" class="btn btn-primary btn-sm" style="margin-top:12px;">Đặt lịch ngay</a>
+                        </div>
+                    </div>
+
+                    <!-- ===== TAB: Thú cưng ===== -->
+                    <div th:if="${activeTab == 'pets'}">
+                        <div class="flex-between" style="margin-bottom:20px;">
+                            <h3 style="font-size:1rem; font-weight:700; margin:0;">🐾 Thú cưng của tôi</h3>
+                            <a th:href="@{/my-pets/add}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Thêm thú cưng
+                            </a>
+                        </div>
+                        <div class="grid grid-3" th:if="${!myPets.isEmpty()}">
+                            <div class="card" th:each="pet : ${myPets}">
+                                <img th:src="${pet.imageUrl != null} ? ${pet.imageUrl} : '/images/no-image.png'"
+                                     th:alt="${pet.name}" class="card-img">
+                                <div class="card-body">
+                                    <h3 class="card-title" th:text="${pet.name}">Tên thú cưng</h3>
+                                    <div class="card-meta">
+                                        <span th:if="${pet.breed != null}" th:text="${pet.breed}">Giống</span>
+                                        <span th:if="${pet.age != null}">
+                                            <span th:text="${pet.age}">1</span>
+                                            <span th:text="${pet.ageUnit ?: 'tuổi'}">tuổi</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center" th:if="${myPets.isEmpty()}" style="padding: 32px 0;">
+                            <p class="text-gray">Bạn chưa thêm thú cưng nào.</p>
+                            <a th:href="@{/my-pets/add}" class="btn btn-primary btn-sm" style="margin-top:12px;">Thêm ngay</a>
+                        </div>
+                    </div>
+
+                    <!-- ===== TAB: Liên hệ ===== -->
+                    <div th:if="${activeTab == 'contacts'}">
+                        <div class="flex-between" style="margin-bottom:20px;">
+                            <h3 style="font-size:1rem; font-weight:700; margin:0;">📩 Liên hệ & Phản hồi</h3>
+                            <a th:href="@{/contact}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-paper-plane"></i> Gửi liên hệ mới
+                            </a>
+                        </div>
+                        <div th:if="${!myContacts.isEmpty()}">
+                            <div th:each="ct : ${myContacts}"
+                                 class="card" style="padding: 16px; margin-bottom: 14px; border: 1px solid var(--gray-light);">
+                                <!-- Header -->
+                                <div class="flex-between mb-1">
+                                    <div>
+                                        <strong th:text="${ct.subject}">Chủ đề</strong>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <span th:if="${ct.status.name() == 'NEW'}" class="badge" style="background:#fbbf24; color:#92400e;">Mới</span>
+                                        <span th:if="${ct.status.name() == 'READ'}" class="badge" style="background:#93c5fd; color:#1e40af;">Đã đọc</span>
+                                        <span th:if="${ct.status.name() == 'REPLIED'}" class="badge" style="background:#86efac; color:#166534;">Đã trả lời</span>
+                                        <span th:if="${ct.status.name() == 'CLOSED'}" class="badge" style="background:#d1d5db; color:#4b5563;">Đã đóng</span>
+                                        <span style="font-size:0.78rem; color:var(--gray);"
+                                              th:text="${#temporals.format(ct.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</span>
+                                    </div>
+                                </div>
+                                <!-- User message -->
+                                <div style="padding: 12px; background: #f8fafc; border-radius: 10px; margin-bottom: 8px; border-left: 3px solid #7c3aed;">
+                                    <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px;">
+                                        <i class="fas fa-user"></i> Tin nhắn của bạn
+                                    </div>
+                                    <div style="font-size: 0.88rem; color: #334155; line-height: 1.6;" th:text="${ct.message}">Nội dung</div>
+                                </div>
+                                <!-- Admin reply -->
+                                <div th:if="${ct.adminNote != null}" style="padding: 12px; background: #f0fdf4; border-radius: 10px; border-left: 3px solid #22c55e;">
+                                    <div style="font-size: 0.78rem; color: #16a34a; margin-bottom: 4px;">
+                                        <i class="fas fa-headset"></i> Phản hồi từ Admin
+                                    </div>
+                                    <div style="font-size: 0.88rem; color: #334155; line-height: 1.6;" th:text="${ct.adminNote}">Phản hồi</div>
+                                </div>
+                                <div th:if="${ct.adminNote == null and ct.status.name() != 'REPLIED'}" style="padding: 10px 12px; background: #fffbeb; border-radius: 8px; font-size: 0.82rem; color: #92400e;">
+                                    <i class="fas fa-clock"></i> Chờ phản hồi từ admin...
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center" th:if="${myContacts.isEmpty()}" style="padding: 32px 0;">
+                            <p class="text-gray">Bạn chưa gửi liên hệ nào.</p>
+                            <a th:href="@{/contact}" class="btn btn-primary btn-sm" style="margin-top:12px;">Gửi liên hệ</a>
+                        </div>
+                    </div>
+
+                </div><!-- end card -->
+            </div><!-- end profile-content -->
+        </div><!-- end profile-layout -->
+    </div>
+
+    <script>
+        function previewAndSubmit(input) {
+            if (!input.files || !input.files[0]) return;
+            var file = input.files[0];
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var wrap = document.getElementById('avatarWrap');
+                var placeholder = document.getElementById('avatarPlaceholder');
+                var preview = document.getElementById('avatarPreview');
+                if (placeholder) placeholder.style.display = 'none';
+                if (!preview) {
+                    preview = document.createElement('img');
+                    preview.id = 'avatarPreview';
+                    preview.className = 'avatar-upload-img';
+                    preview.alt = 'Avatar';
+                    wrap.insertBefore(preview, wrap.firstChild);
+                }
+                preview.style.display = 'block';
+                preview.src = e.target.result;
+                document.getElementById('avatarForm').submit();
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</main>
+</body>
+</html>

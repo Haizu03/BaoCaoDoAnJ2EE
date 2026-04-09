@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title th:text="${service.name}">Chi tiết dịch vụ</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="container">
+        <div class="product-detail">
+            <div class="product-gallery">
+                <img th:src="${service.imageUrl != null} ? ${service.imageUrl} : '/images/no-image.png'"
+                     th:alt="${service.name}">
+            </div>
+            <div class="product-info">
+                <h1 th:text="${service.name}">Tên dịch vụ</h1>
+                <div class="card-meta mb-2">
+                    <span th:if="${service.category != null}"><i class="fas fa-folder"></i> <span th:text="${service.category.name}">Category</span></span>
+                    <span><i class="fas fa-clock"></i> <span th:text="${service.durationMinutes}">30</span> phút</span>
+                    <span th:if="${service.averageRating > 0}">
+                        <i class="fas fa-star" style="color: var(--accent);"></i>
+                        <span th:text="${#numbers.formatDecimal(service.averageRating, 1, 1)}">4.5</span>
+                        (<span th:text="${service.totalReviews}">0</span> đánh giá)
+                    </span>
+                </div>
+                <div class="price" th:text="${service.formattedPrice}">0đ</div>
+                <div class="description" th:if="${service.description != null}" th:utext="${service.description}">Mô tả dịch vụ</div>
+
+                <a th:href="@{/booking}" class="btn btn-primary btn-lg mt-2">
+                    <i class="fas fa-calendar-plus"></i> Đặt lịch ngay
+                </a>
+
+                <!-- Staff -->
+                <div class="mt-3" th:if="${!staffList.isEmpty()}">
+                    <h3 class="mb-2">Nhân viên thực hiện</h3>
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                        <div th:each="staff : ${staffList}" style="text-align: center; width: 100px;">
+                            <img th:src="${staff.avatarUrl != null} ? ${staff.avatarUrl} : '/images/no-avatar.png'"
+                                 th:alt="${staff.fullName}"
+                                 style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover;">
+                            <div style="font-size: 0.85rem; margin-top: 4px;" th:text="${staff.fullName}">Staff</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        <section class="section">
+            <h2 class="mb-2">Đánh giá (<span th:text="${reviews.size()}">0</span>)</h2>
+            <div th:if="${reviews.isEmpty()}" class="text-gray">Chưa có đánh giá nào.</div>
+            <div th:each="review : ${reviews}" class="review-item">
+                <div class="reviewer" th:text="${review.user.fullName}">Người đánh giá</div>
+                <div class="stars">
+                    <span th:each="i : ${#numbers.sequence(1, 5)}">
+                        <i th:class="${i <= review.rating} ? 'fas fa-star' : 'far fa-star'"></i>
+                    </span>
+                </div>
+                <p th:text="${review.comment}" class="mt-1">Nội dung</p>
+                <div class="review-date" th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2024</div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

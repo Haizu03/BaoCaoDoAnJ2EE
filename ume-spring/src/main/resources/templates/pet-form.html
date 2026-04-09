@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Thêm thú cưng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="section">
+        <div class="container" style="max-width: 700px;">
+            <h2 class="mb-3">Thêm thú cưng mới</h2>
+            <div class="card" style="padding: 30px;">
+                <form th:action="@{/my-pets/add}" method="post" enctype="multipart/form-data">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label>Tên thú cưng *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Loài</label>
+                            <select name="type" class="form-control">
+                                <option value="">Chọn loài</option>
+                                <option value="Chó">Chó</option>
+                                <option value="Mèo">Mèo</option>
+                                <option value="Hamster">Hamster</option>
+                                <option value="Thỏ">Thỏ</option>
+                                <option value="Chim">Chim</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Giống</label>
+                            <input type="text" name="breed" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Giới tính</label>
+                            <select name="gender" class="form-control">
+                                <option value="">Chọn</option>
+                                <option value="Đực">Đực</option>
+                                <option value="Cái">Cái</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tuổi</label>
+                            <input type="number" name="age" class="form-control" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Đơn vị tuổi</label>
+                            <select name="ageUnit" class="form-control">
+                                <option value="tuổi">Tuổi</option>
+                                <option value="tháng">Tháng</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Cân nặng</label>
+                            <input type="number" name="weight" class="form-control" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Màu sắc</label>
+                            <input type="text" name="color" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Hình ảnh</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả</label>
+                        <textarea name="description" class="form-control"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Ghi chú sức khỏe</label>
+                        <textarea name="healthNotes" class="form-control"></textarea>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label><input type="checkbox" name="vaccinated"> Đã tiêm phòng</label>
+                        </div>
+                        <div class="form-group">
+                            <label><input type="checkbox" name="neutered"> Đã triệt sản</label>
+                        </div>
+                    </div>
+
+                    <!-- Listing section -->
+                    <div style="border: 2px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; background: #f8fafc;">
+                        <h3 style="margin: 0 0 14px; font-size: 1rem; color: #7c3aed; display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-store"></i> Đăng bán / Nhận nuôi (tùy chọn)
+                        </h3>
+                        <p style="font-size: 0.82rem; color: #64748b; margin: 0 0 14px;">
+                            Bạn có thể đăng thú cưng lên trang thú cưng để bán hoặc cho nhận nuôi. Yêu cầu sẽ được quản trị viên duyệt trước khi hiển thị.
+                        </p>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label>Hình thức đăng</label>
+                                <select name="listingType" class="form-control" id="listingType" onchange="togglePrice()">
+                                    <option value="NONE">Không đăng (chỉ lưu cá nhân)</option>
+                                    <option value="SALE">Đăng bán</option>
+                                    <option value="ADOPTION">Cho nhận nuôi (miễn phí)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="priceGroup" style="display: none;">
+                                <label>Giá bán (VNĐ)</label>
+                                <input type="number" name="listingPrice" class="form-control" min="0" step="1000" placeholder="VD: 5000000">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Mô tả đăng bán / nhận nuôi</label>
+                            <textarea name="listingDescription" class="form-control" rows="3" placeholder="Mô tả thêm cho người mua/nhận nuôi..."></textarea>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px;">
+                        <button type="submit" class="btn btn-primary">Thêm thú cưng</button>
+                        <a th:href="@{/my-pets}" class="btn btn-outline">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        function togglePrice() {
+            var lt = document.getElementById('listingType').value;
+            document.getElementById('priceGroup').style.display = (lt === 'SALE') ? '' : 'none';
+        }
+    </script>
+</main>
+</body>
+</html>

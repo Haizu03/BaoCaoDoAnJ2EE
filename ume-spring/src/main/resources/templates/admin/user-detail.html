@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Chi tiết người dùng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <p style="color: #9ca3af; font-size: 0.8rem; margin: 0 0 2px;"><a th:href="@{/admin/users}" style="color: #7c3aed; text-decoration: none;">Người dùng</a> / Chi tiết</p>
+                    <h1 style="margin: 0;" th:text="${user.fullName}">Tên người dùng</h1>
+                </div>
+                <a th:href="@{/admin/users}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 320px 1fr; gap: 20px;">
+                <!-- Left: Avatar + Info card -->
+                <div>
+                    <div class="admin-card" style="text-align: center; margin-bottom: 16px;">
+                        <div style="margin-bottom: 16px;">
+                            <img th:if="${user.avatarUrl != null}" th:src="@{'/' + ${user.avatarUrl}}" alt="" style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 3px solid #e9d5ff;">
+                            <div th:unless="${user.avatarUrl != null}" style="width: 100px; height: 100px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: white; font-weight: 700; margin: 0 auto;" th:text="${#strings.substring(user.fullName, 0, 1)}">A</div>
+                        </div>
+                        <h3 th:text="${user.fullName}" style="margin: 0 0 6px; font-size: 1.1rem;">Tên</h3>
+                        <div style="margin-bottom: 8px;">
+                            <span class="apt-badge"
+                                  th:classappend="${user.role.name() == 'ADMIN'} ? 'apt-badge-red' : (${user.role.name() == 'STAFF'} ? 'apt-badge-blue' : 'apt-badge-green')"
+                                  th:text="${user.role.name() == 'ADMIN'} ? 'Admin' : (${user.role.name() == 'STAFF'} ? 'Nhân viên' : 'Khách hàng')">Role</span>
+                            <span th:if="${user.isActive}" class="apt-badge apt-badge-green" style="margin-left: 4px;">Hoạt động</span>
+                            <span th:unless="${user.isActive}" class="apt-badge apt-badge-red" style="margin-left: 4px;">Bị khóa</span>
+                        </div>
+                        <p style="color: #6b7280; font-size: 0.82rem; margin: 0;" th:text="'Tham gia: ' + ${#temporals.format(user.createdAt, 'dd/MM/yyyy')}">Ngày đăng ký</p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="admin-card">
+                        <div class="admin-card-title">Hành động nhanh</div>
+                        <form th:action="@{/admin/users/{id}/toggle-active(id=${user.id})}" method="post" style="margin-bottom: 10px;">
+                            <button class="btn" style="width: 100%;" th:classappend="${user.isActive} ? 'btn-danger' : 'btn-success'">
+                                <i th:classappend="${user.isActive} ? 'fa-lock' : 'fa-unlock'" class="fas"></i>
+                                <span th:text="${user.isActive} ? ' Khóa tài khoản' : ' Mở khóa tài khoản'">Toggle</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Details -->
+                <div>
+                    <div class="admin-card" style="margin-bottom: 16px;">
+                        <div class="admin-card-title"><i class="fas fa-user" style="color: #7c3aed; margin-right: 6px;"></i>Thông tin cá nhân</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Họ và tên</p>
+                                <p style="font-weight: 600; margin: 0;" th:text="${user.fullName}">Tên</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Email</p>
+                                <p style="margin: 0;" th:text="${user.email}">email</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Số điện thoại</p>
+                                <p style="margin: 0;" th:text="${user.phoneNumber ?: 'Chưa cập nhật'}">0123</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Ngày sinh</p>
+                                <p style="margin: 0;" th:text="${user.dateOfBirth != null} ? ${#temporals.format(user.dateOfBirth, 'dd/MM/yyyy')} : 'Chưa cập nhật'">N/A</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Giới tính</p>
+                                <p style="margin: 0;" th:text="${user.gender ?: 'Chưa cập nhật'}">N/A</p>
+                            </div>
+                            <div>
+                                <p style="font-size: 0.78rem; color: #9ca3af; margin: 0 0 2px;">Địa chỉ</p>
+                                <p style="margin: 0;" th:text="${user.address ?: 'Chưa cập nhật'}">N/A</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role management -->
+                    <div class="admin-card">
+                        <div class="admin-card-title"><i class="fas fa-shield-alt" style="color: #7c3aed; margin-right: 6px;"></i>Phân quyền</div>
+                        <p style="font-size: 0.88rem; color: #6b7280; margin-bottom: 12px;">Vai trò hiện tại:
+                            <span class="apt-badge"
+                                  th:classappend="${user.role.name() == 'ADMIN'} ? 'apt-badge-red' : (${user.role.name() == 'STAFF'} ? 'apt-badge-blue' : 'apt-badge-green')"
+                                  th:text="${user.role.name() == 'ADMIN'} ? 'Admin' : (${user.role.name() == 'STAFF'} ? 'Nhân viên' : 'Khách hàng')">Role</span>
+                        </p>
+                        <form th:action="@{/admin/users/{id}/role(id=${user.id})}" method="post" style="display: flex; gap: 12px; align-items: flex-end;">
+                            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                                <label style="font-size: 0.82rem;">Thay đổi vai trò</label>
+                                <select name="role" class="form-control">
+                                    <option value="CUSTOMER" th:selected="${user.role.name() == 'CUSTOMER'}">Khách hàng</option>
+                                    <option value="STAFF" th:selected="${user.role.name() == 'STAFF'}">Nhân viên</option>
+                                    <option value="ADMIN" th:selected="${user.role.name() == 'ADMIN'}">Admin</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Cập nhật</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

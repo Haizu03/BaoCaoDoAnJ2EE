@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title th:text="${promotion.id != null} ? 'Sửa khuyến mãi' : 'Thêm khuyến mãi'">Khuyến mãi</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;" th:text="${promotion.id != null} ? 'Sửa khuyến mãi' : 'Thêm khuyến mãi'">Khuyến mãi</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Cấu hình mã giảm giá</p>
+                </div>
+                <a th:href="@{/admin/promotions}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <div class="admin-card">
+                <form th:action="${promotion.id != null} ? @{/admin/promotions/edit/{id}(id=${promotion.id})} : @{/admin/promotions/add}"
+                      method="post">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div class="form-group">
+                            <label>Mã khuyến mãi <span style="color: red;">*</span></label>
+                            <input type="text" name="code" class="form-control" th:value="${promotion.code}" required placeholder="VD: GIAM20, FREESHIP..." style="text-transform: uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label>Loại giảm giá</label>
+                            <select name="discountType" class="form-control">
+                                <option value="PERCENTAGE" th:selected="${promotion.discountType?.name() == 'PERCENTAGE'}">Phần trăm (%)</option>
+                                <option value="FIXED" th:selected="${promotion.discountType?.name() == 'FIXED'}">Số tiền cố định (VNĐ)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Giá trị giảm <span style="color: red;">*</span></label>
+                            <input type="number" step="0.01" name="discountValue" class="form-control" th:value="${promotion.discountValue}" required placeholder="VD: 20 (%), 50000 (VNĐ)">
+                        </div>
+                        <div class="form-group">
+                            <label>Đơn hàng tối thiểu (VNĐ)</label>
+                            <input type="number" name="minOrderAmount" class="form-control" th:value="${promotion.minOrderAmount}" placeholder="0 = không giới hạn">
+                        </div>
+                        <div class="form-group">
+                            <label>Giảm tối đa (VNĐ)</label>
+                            <input type="number" name="maxDiscount" class="form-control" th:value="${promotion.maxDiscount}" placeholder="Áp dụng cho loại phần trăm">
+                        </div>
+                        <div class="form-group">
+                            <label>Giới hạn sử dụng</label>
+                            <input type="number" name="usageLimit" class="form-control" th:value="${promotion.usageLimit}" placeholder="Để trống = không giới hạn">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày bắt đầu</label>
+                            <input type="datetime-local" name="startDate" class="form-control" th:value="${promotion.startDate}">
+                        </div>
+                        <div class="form-group">
+                            <label>Ngày kết thúc</label>
+                            <input type="datetime-local" name="endDate" class="form-control" th:value="${promotion.endDate}">
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label>Mô tả</label>
+                            <textarea name="description" class="form-control" rows="2" th:text="${promotion.description}" placeholder="Mô tả ngắn gọn về khuyến mãi..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" name="active" th:checked="${promotion.id == null or promotion.isActive}"> Kích hoạt
+                            </label>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Lưu</button>
+                        <a th:href="@{/admin/promotions}" class="btn btn-outline">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

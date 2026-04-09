@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Sản phẩm</title></head>
+<body>
+<main layout:fragment="content">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>📦 Sản phẩm</h1>
+        <p>Thức ăn, phụ kiện và đồ dùng chất lượng cao cho thú cưng của bạn</p>
+    </div>
+
+    <div class="container page-with-sidebar" style="padding-top: 32px; padding-bottom: 48px;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <form th:action="@{/products}" method="get" id="filterForm">
+                <!-- Search -->
+                <div class="filter-group">
+                    <div class="sidebar-filter-title"><i class="fas fa-search"></i> Tìm kiếm</div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" name="keyword" class="form-control" placeholder="Tên sản phẩm..."
+                               th:value="${keyword}" style="flex:1;">
+                        <button type="submit" class="btn btn-primary" style="padding: 8px 14px; flex-shrink:0;">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category -->
+                <div class="filter-group">
+                    <div class="sidebar-filter-title"><i class="fas fa-folder"></i> Danh mục</div>
+                    <a class="sidebar-nav-item" th:classappend="${selectedCategory == null} ? 'active'"
+                       th:href="@{/products(keyword=${keyword}, brand=${selectedBrand}, sort=${currentSort})}">Tất cả</a>
+                    <a class="sidebar-nav-item"
+                       th:each="cat : ${categories}"
+                       th:classappend="${selectedCategory != null and selectedCategory == cat.id} ? 'active'"
+                       th:href="@{/products(keyword=${keyword}, category=${cat.id}, brand=${selectedBrand}, sort=${currentSort})}"
+                       th:text="${cat.name}">Danh mục</a>
+                </div>
+
+                <!-- Brand -->
+                <div class="filter-group">
+                    <div class="sidebar-filter-title"><i class="fas fa-trophy"></i> Thương hiệu</div>
+                    <a class="sidebar-nav-item" th:classappend="${selectedBrand == null} ? 'active'"
+                       th:href="@{/products(keyword=${keyword}, category=${selectedCategory}, sort=${currentSort})}">Tất cả</a>
+                    <a class="sidebar-nav-item"
+                       th:each="b : ${brands}"
+                       th:classappend="${selectedBrand != null and selectedBrand == b.id} ? 'active'"
+                       th:href="@{/products(keyword=${keyword}, category=${selectedCategory}, brand=${b.id}, sort=${currentSort})}"
+                       th:text="${b.name}">Thương hiệu</a>
+                </div>
+
+                <!-- Hidden fields for sort -->
+                <input type="hidden" name="sort" th:value="${currentSort}">
+                <input type="hidden" name="category" th:value="${selectedCategory}">
+                <input type="hidden" name="brand" th:value="${selectedBrand}">
+            </form>
+        </aside>
+
+        <!-- Product Grid -->
+        <div>
+            <!-- Toolbar -->
+            <div class="flex-between mb-2">
+                <span style="font-size:0.9rem; color:var(--gray);">
+                    Hiển thị <strong th:text="${products.size()}">0</strong> sản phẩm
+                </span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:0.85rem; color:var(--gray);">Sắp xếp:</span>
+                    <select class="form-control" style="width:auto; font-size:0.85rem;"
+                            onchange="window.location.href=this.value">
+                        <option th:value="@{/products(keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort='createdAt')}"
+                                th:selected="${currentSort == 'createdAt' or currentSort == null}">Mới nhất</option>
+                        <option th:value="@{/products(keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort='price-asc')}"
+                                th:selected="${currentSort == 'price-asc'}">Giá thấp đến cao</option>
+                        <option th:value="@{/products(keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort='price-desc')}"
+                                th:selected="${currentSort == 'price-desc'}">Giá cao đến thấp</option>
+                        <option th:value="@{/products(keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort='name')}"
+                                th:selected="${currentSort == 'name'}">Tên A-Z</option>
+                        <option th:value="@{/products(keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort='popular')}"
+                                th:selected="${currentSort == 'popular'}">Bán chạy</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-3" th:if="${!products.isEmpty()}">
+                <div class="card" th:each="product : ${products}">
+                    <a th:href="@{/products/{id}(id=${product.id})}">
+                        <img th:src="${product.imageUrl != null} ? ${product.imageUrl} : '/images/no-image.png'"
+                             th:alt="${product.name}" class="card-img">
+                    </a>
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <a th:href="@{/products/{id}(id=${product.id})}" th:text="${product.name}">Sản phẩm</a>
+                        </h3>
+                        <div style="margin-bottom:4px;">
+                            <i class="fas fa-star" style="color:#fbbf24; font-size:0.8rem;"></i>
+                            <i class="fas fa-star" style="color:#fbbf24; font-size:0.8rem;"></i>
+                            <i class="fas fa-star" style="color:#fbbf24; font-size:0.8rem;"></i>
+                            <i class="fas fa-star" style="color:#fbbf24; font-size:0.8rem;"></i>
+                            <i class="fas fa-star" style="color:#e2e8f0; font-size:0.8rem;"></i>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span class="price-red" style="font-size:1.05rem;" th:text="${product.formattedPrice}">0đ</span>
+                            <span style="font-size:0.82rem; color:var(--gray); text-decoration:line-through;"
+                                  th:if="${product.hasDiscount()}"
+                                  th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+                        </div>
+                        <div style="font-size:0.78rem; color:var(--gray); margin-top:4px;">
+                            <i class="fas fa-shopping-bag"></i> Đã bán <span th:text="${product.soldCount}">0</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <button type="submit" class="btn btn-primary btn-sm btn-block">
+                                <i class="fas fa-cart-plus"></i> Thêm vào giỏ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-3" th:if="${products.isEmpty()}">
+                <p class="text-gray" style="font-size: 1.1rem;">Không tìm thấy sản phẩm nào.</p>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" th:if="${page.totalPages > 1}">
+                <a th:if="${page.number > 0}"
+                   th:href="@{/products(page=${page.number - 1}, size=${page.size}, keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort=${currentSort})}">&laquo; Trước</a>
+                <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}"
+                      th:if="${i >= page.number - 2 and i <= page.number + 2}">
+                    <a th:href="@{/products(page=${i}, size=${page.size}, keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort=${currentSort})}"
+                       th:text="${i + 1}" th:classappend="${i == page.number} ? 'active'"></a>
+                </span>
+                <a th:if="${page.number < page.totalPages - 1}"
+                   th:href="@{/products(page=${page.number + 1}, size=${page.size}, keyword=${keyword}, category=${selectedCategory}, brand=${selectedBrand}, sort=${currentSort})}">Sau &raquo;</a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

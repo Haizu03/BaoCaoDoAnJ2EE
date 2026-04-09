@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Chi tiết đơn hàng</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <p style="color: #9ca3af; font-size: 0.8rem; margin: 0 0 2px;"><a th:href="@{/admin/orders}" style="color: #7c3aed; text-decoration: none;">Đơn hàng</a> / Chi tiết</p>
+                    <h1 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                        <span th:text="'Đơn hàng #' + ${order.orderCode}">ORD-001</span>
+                        <span class="apt-badge"
+                              th:classappend="${order.status.name() == 'COMPLETED' ? 'apt-badge-green' : (order.status.name() == 'CANCELLED' ? 'apt-badge-red' : (order.status.name() == 'SHIPPING' ? 'apt-badge-blue' : (order.status.name() == 'PROCESSING' ? 'apt-badge-orange' : (order.status.name() == 'CONFIRMED' ? 'apt-badge-blue' : 'apt-badge-yellow'))))}"
+                              th:text="${order.status.name() == 'PENDING' ? 'Chờ xử lý' : (order.status.name() == 'CONFIRMED' ? 'Xác nhận' : (order.status.name() == 'PROCESSING' ? 'Đang xử lý' : (order.status.name() == 'SHIPPING' ? 'Đang giao' : (order.status.name() == 'COMPLETED' ? 'Hoàn thành' : 'Đã hủy'))))}">Status</span>
+                    </h1>
+                </div>
+                <a th:href="@{/admin/orders}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Quay lại</a>
+            </div>
+
+            <!-- Status Update -->
+            <div class="admin-card" style="margin-bottom: 16px;">
+                <div class="admin-card-title"><i class="fas fa-sync-alt" style="color: #7c3aed; margin-right: 6px;"></i>Cập nhật trạng thái đơn hàng</div>
+                <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 160px;">
+                        <label style="font-size: 0.82rem;">Trạng thái mới</label>
+                        <select name="status" class="form-control">
+                            <option value="PENDING" th:selected="${order.status.name() == 'PENDING'}">Chờ xử lý</option>
+                            <option value="CONFIRMED" th:selected="${order.status.name() == 'CONFIRMED'}">Xác nhận</option>
+                            <option value="PROCESSING" th:selected="${order.status.name() == 'PROCESSING'}">Đang xử lý</option>
+                            <option value="SHIPPING" th:selected="${order.status.name() == 'SHIPPING'}">Đang giao</option>
+                            <option value="COMPLETED" th:selected="${order.status.name() == 'COMPLETED'}">Hoàn thành</option>
+                            <option value="CANCELLED" th:selected="${order.status.name() == 'CANCELLED'}">Hủy đơn</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0; flex: 2; min-width: 200px;">
+                        <label style="font-size: 0.82rem;">Lý do (nếu hủy)</label>
+                        <input type="text" name="cancelReason" class="form-control" placeholder="Lý do hủy đơn hàng..." th:value="${order.cancelReason}">
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Cập nhật</button>
+                </form>
+            </div>
+
+            <!-- Payment Status -->
+            <div class="admin-card" style="margin-bottom: 16px;">
+                <div class="admin-card-title"><i class="fas fa-money-bill-wave" style="color: #7c3aed; margin-right: 6px;"></i>Thanh toán</div>
+                <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                    <div style="font-size: 0.9rem;">
+                        <span style="color: #6b7280;">Phương thức:</span>
+                        <strong th:text="${order.paymentMethod == 'BANK_TRANSFER' ? 'Chuyển khoản ngân hàng' : (order.paymentMethod == 'COD' ? 'Thanh toán khi nhận hàng (COD)' : (order.paymentMethod ?: 'COD'))}">COD</strong>
+                    </div>
+                    <div style="font-size: 0.9rem;">
+                        <span style="color: #6b7280;">Trạng thái:</span>
+                        <span class="apt-badge"
+                              th:classappend="${order.paymentStatus.name() == 'PAID' ? 'apt-badge-green' : (order.paymentStatus.name() == 'REFUNDED' ? 'apt-badge-orange' : 'apt-badge-yellow')}"
+                              th:text="${order.paymentStatus.name() == 'PAID' ? 'Đã thanh toán' : (order.paymentStatus.name() == 'REFUNDED' ? 'Hoàn tiền' : 'Chưa thanh toán')}">UNPAID</span>
+                    </div>
+                </div>
+                <form th:action="@{/admin/orders/{id}/payment-status(id=${order.id})}" method="post" style="display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f3f4f6;">
+                    <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 160px;">
+                        <label style="font-size: 0.82rem;">Cập nhật thanh toán</label>
+                        <select name="paymentStatus" class="form-control">
+                            <option value="UNPAID" th:selected="${order.paymentStatus.name() == 'UNPAID'}">Chưa thanh toán</option>
+                            <option value="PAID" th:selected="${order.paymentStatus.name() == 'PAID'}">Đã thanh toán</option>
+                            <option value="REFUNDED" th:selected="${order.paymentStatus.name() == 'REFUNDED'}">Hoàn tiền</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> Cập nhật</button>
+                </form>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 360px; gap: 16px;">
+                <!-- Order Items -->
+                <div class="admin-card">
+                    <div class="admin-card-title"><i class="fas fa-box" style="color: #7c3aed; margin-right: 6px;"></i>Sản phẩm trong đơn</div>
+                    <table class="admin-table" style="width: 100%;">
+                        <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Giá đơn vị</th><th>Tạm tính</th></tr></thead>
+                        <tbody>
+                            <tr th:each="item : ${order.items}">
+                                <td style="font-weight: 500;" th:text="${item.productName}">SP</td>
+                                <td style="text-align: center;" th:text="${item.quantity}">1</td>
+                                <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                                <td style="font-weight: 600; color: #7c3aed;" th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="text-align: right; margin-top: 16px; padding-top: 16px; border-top: 1px solid #f3f4f6;">
+                        <span style="font-size: 0.88rem; color: #6b7280; margin-right: 8px;">Tổng cộng:</span>
+                        <span style="font-size: 1.3rem; font-weight: 700; color: #7c3aed;" th:text="${order.formattedTotal}">0đ</span>
+                    </div>
+                </div>
+
+                <!-- Right: Customer + Shipping -->
+                <div>
+                    <div class="admin-card" style="margin-bottom: 12px;">
+                        <div class="admin-card-title-row">
+                            <span><i class="fas fa-user" style="color: #7c3aed; margin-right: 6px;"></i>Khách hàng</span>
+                            <a th:href="@{/admin/users/{id}(id=${order.customer.id})}" class="admin-link-gray">Xem hồ sơ &rarr;</a>
+                        </div>
+                        <div style="font-size: 0.9rem;">
+                            <p style="margin: 0 0 6px;"><strong th:text="${order.customer.fullName}">Tên</strong></p>
+                            <p style="margin: 0 0 4px; color: #6b7280;"><i class="fas fa-envelope fa-fw"></i> <span th:text="${order.customer.email}">email</span></p>
+                            <p style="margin: 0; color: #6b7280;"><i class="fas fa-phone fa-fw"></i> <span th:text="${order.customer.phoneNumber ?: 'N/A'}">0123</span></p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card" style="margin-bottom: 12px;">
+                        <div class="admin-card-title"><i class="fas fa-truck" style="color: #7c3aed; margin-right: 6px;"></i>Thông tin giao hàng</div>
+                        <div style="font-size: 0.9rem;">
+                            <p style="margin: 0 0 6px;"><strong th:text="${order.shippingFullName}">Tên</strong></p>
+                            <p style="margin: 0 0 4px; color: #6b7280;"><i class="fas fa-phone fa-fw"></i> <span th:text="${order.shippingPhone}">0123</span></p>
+                            <p style="margin: 0; color: #6b7280; line-height: 1.4;">
+                                <i class="fas fa-map-marker-alt fa-fw"></i>
+                                <span th:text="${order.shippingAddress + ', ' + order.shippingWard + ', ' + order.shippingDistrict + ', ' + order.shippingCity}">Địa chỉ</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="admin-card" th:if="${order.notes != null}">
+                        <div class="admin-card-title"><i class="fas fa-sticky-note" style="color: #7c3aed; margin-right: 6px;"></i>Ghi chú</div>
+                        <p style="margin: 0; color: #6b7280; font-size: 0.9rem;" th:text="${order.notes}">Notes</p>
+                    </div>
+
+                    <div class="admin-card" th:if="${order.cancelReason != null}" style="border-left: 3px solid #dc2626; margin-top: 12px;">
+                        <div class="admin-card-title" style="color: #dc2626;"><i class="fas fa-times-circle" style="margin-right: 6px;"></i>Lý do hủy</div>
+                        <p style="margin: 0; color: #dc2626; font-size: 0.9rem;" th:text="${order.cancelReason}">Lý do</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

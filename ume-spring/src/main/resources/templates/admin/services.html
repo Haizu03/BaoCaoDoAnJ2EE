@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{admin-layout}">
+<head><title>Quản lý dịch vụ</title></head>
+<body>
+<main layout:fragment="content">
+    <div class="admin-layout">
+        <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        <div class="admin-content">
+            <div class="admin-header">
+                <div>
+                    <h1 style="margin: 0 0 4px;">Quản lý dịch vụ</h1>
+                    <p style="color: #6b7280; font-size: 0.85rem; margin: 0;">Danh sách dịch vụ chăm sóc thú cưng</p>
+                </div>
+                <a th:href="@{/admin/services/add}" class="btn btn-primary"><i class="fas fa-plus"></i> Thêm dịch vụ</a>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-title-row">
+                    <span>Danh sách dịch vụ</span>
+                    <a th:href="@{/admin/categories}" class="admin-link-gray">Quản lý danh mục &rarr;</a>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="admin-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Ảnh</th>
+                                <th>Tên dịch vụ</th>
+                                <th>Danh mục</th>
+                                <th>Giá</th>
+                                <th>Thời gian</th>
+                                <th>Nổi bật</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="service : ${services}">
+                                <td>
+                                    <img th:if="${service.imageUrl != null}" th:src="${service.imageUrl}" alt="" style="width: 44px; height: 44px; object-fit: cover; border-radius: 8px; border: 1px solid #f3e8ff;">
+                                    <div th:unless="${service.imageUrl != null}" style="width: 44px; height: 44px; background: #ede9fe; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #7c3aed;">
+                                        <i class="fas fa-concierge-bell"></i>
+                                    </div>
+                                </td>
+                                <td style="font-weight: 600;" th:text="${service.name}">Dịch vụ</td>
+                                <td style="font-size: 0.85rem; color: #6b7280;" th:text="${service.category != null} ? ${service.category.name} : '-'">Danh mục</td>
+                                <td style="font-weight: 700; color: #7c3aed;" th:text="${service.formattedPrice}">0đ</td>
+                                <td style="color: #6b7280;" th:text="${service.durationMinutes + ' phút'}">30 phút</td>
+                                <td>
+                                    <span th:if="${service.featured}" class="apt-badge apt-badge-orange"><i class="fas fa-star"></i> Nổi bật</span>
+                                    <span th:unless="${service.featured}" style="color: #d1d5db; font-size: 0.82rem;">Không</span>
+                                </td>
+                                <td>
+                                    <span th:if="${service.active}" class="apt-badge apt-badge-green">Hiển thị</span>
+                                    <span th:unless="${service.active}" class="apt-badge apt-badge-red">Ẩn</span>
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <a th:href="@{/admin/services/{id}/edit(id=${service.id})}" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                                        <form th:action="@{/admin/services/{id}/delete(id=${service.id})}" method="post" style="display: inline;" onsubmit="return confirm('Xóa dịch vụ này?')">
+                                            <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(services)}">
+                                <td colspan="8" style="text-align: center; padding: 32px; color: #9ca3af;">
+                                    <i class="fas fa-concierge-bell" style="font-size: 2rem; margin-bottom: 8px; display: block;"></i>
+                                    Chưa có dịch vụ nào
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
